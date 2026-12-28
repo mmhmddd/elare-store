@@ -160,7 +160,6 @@ export class CartDrawerComponent {
 @Component({
   selector: 'app-header', standalone: true, imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule, FlowerComponent],
   styles: [`
-    .announce{background:var(--brown);color:var(--cream);text-align:center;padding:9px 16px;font-size:11px;letter-spacing:.28em;text-transform:uppercase}
     header{position:sticky;top:0;z-index:100;background:rgba(246,244,233,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
     .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 0;gap:10px}
     .logo img{height:62px;width:auto;display:block}
@@ -182,7 +181,6 @@ export class CartDrawerComponent {
     @media(max-width:760px){nav.main{display:none}.burger{display:block}.logo img{height:50px}.mobile-menu.open{display:block}}
   `],
   template: `
-  <div class="announce">{{announce()}} <app-flower></app-flower></div>
   <header>
     <div class="wrap">
       <div class="bar">
@@ -237,12 +235,8 @@ export class HeaderComponent implements OnInit {
   menuOpen = signal(false); searchOpen = signal(false); q = '';
   makeupSubs = MAKEUP_SUBS; perfumeSubs = PERFUME_SUBS;
   makeupBrands = signal<string[]>([]); perfumeBrands = signal<string[]>([]);
-  private msgs = ['Free delivery on orders over EGP 3,000', '7-day returns on unopened items', 'Authentic products, delivered across Egypt'];
-  private idx = signal(0);
-  announce = () => this.msgs[this.idx()];
   constructor(public cart: CartService, private router: Router, private api: ApiService) {}
   ngOnInit() {
-    setInterval(() => this.idx.update(i => (i + 1) % this.msgs.length), 4000);
     this.api.getProducts({}).subscribe(list => {
       const brands = (cat: string) => [...new Set(list.filter(p => p.category === cat).map(p => p.brand))].sort();
       this.makeupBrands.set(brands('makeup')); this.perfumeBrands.set(brands('perfumes'));
@@ -255,7 +249,7 @@ export class HeaderComponent implements OnInit {
   selector: 'app-footer', standalone: true, imports: [CommonModule, RouterLink, FormsModule, FlowerComponent],
   styles: [`
     footer{background:var(--brown);color:#efe6cf;margin-top:0}
-    .cols{display:grid;grid-template-columns:1fr;gap:36px;padding:58px 0 40px}
+    .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;padding-top:58px;padding-bottom:40px}
     @media(min-width:860px){.cols{grid-template-columns:1.4fr 1fr 1fr 1.4fr}}
     h4{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:var(--pink2);margin:0 0 18px;font-weight:500}
     a.fl{display:block;padding:6px 0;color:#efe6cf;opacity:.9} a.fl:hover{opacity:1;color:var(--pink)}
