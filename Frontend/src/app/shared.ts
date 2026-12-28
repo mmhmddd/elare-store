@@ -219,6 +219,7 @@ export class CartDrawerComponent {
           </div>
         </div>
         <div class="nav-item"><a routerLink="/shop/offers" routerLinkActive="active">Offers</a></div>
+        <div class="nav-item"><a routerLink="/pre-order" routerLinkActive="active">Pre-Order</a></div>
       </nav>
       <nav class="mobile-menu" [class.open]="menuOpen()">
         <a routerLink="/shop/makeup" (click)="menuOpen.set(false)">Makeup</a>
@@ -226,6 +227,7 @@ export class CartDrawerComponent {
         <a routerLink="/shop/perfumes" (click)="menuOpen.set(false)">Perfumes</a>
         <div class="mobile-sub">@for (b of perfumeBrands(); track b) { <a routerLink="/shop/perfumes" [queryParams]="{brand:b}" (click)="menuOpen.set(false)">{{b}}</a> }</div>
         <a routerLink="/shop/offers" (click)="menuOpen.set(false)">Offers</a>
+        <a routerLink="/pre-order" (click)="menuOpen.set(false)">Pre-Order</a>
         <a routerLink="/cart" (click)="menuOpen.set(false)">Your bag ({{cart.count()}})</a>
       </nav>
     </div>
@@ -279,6 +281,7 @@ export class HeaderComponent implements OnInit {
         <a class="fl" routerLink="/shop/offers">Offers</a>
         <a class="fl" routerLink="/shop/all">Shop all</a>
         <a class="fl" routerLink="/cart">Your bag</a>
+        <a class="fl" routerLink="/pre-order">Pre-Order</a>
       </div>
       <div><h4>Help</h4>
         <a class="fl" routerLink="/help/contact">Contact</a>

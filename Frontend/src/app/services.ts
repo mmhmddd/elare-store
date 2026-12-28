@@ -101,6 +101,9 @@ export class ApiService {
           status: 'pending', createdAt: new Date().toISOString(), demo: true } as Order & { demo?: boolean });
       }));
   }
+  createPreOrder(payload: any) { return this.http.post<any>(`${API}/pre-orders`, payload).pipe(timeout(12000), map(r => unwrap(r, 'preOrder'))); }
+  getPreOrders() { return this.http.get<any>(`${API}/pre-orders`, { headers: this.auth.headers }).pipe(timeout(10000), map(r => unwrap(r, 'preOrders') as any[])); }
+  setPreOrderStatus(id: string, status: string) { return this.http.patch<any>(`${API}/pre-orders/${id}/status`, { status }, { headers: this.auth.headers }).pipe(timeout(10000), map(r => unwrap(r, 'preOrder'))); }
   getOrders() { return this.http.get<any>(`${API}/orders`, { headers: this.auth.headers }).pipe(timeout(10000), map(r => unwrap(r, 'orders') as Order[])); }
   getOrder(id: string) { return this.http.get<any>(`${API}/orders/${id}`, { headers: this.auth.headers }).pipe(timeout(10000), map(r => unwrap(r, 'order') as Order)); }
   setOrderStatus(id: string, status: string) { return this.http.patch<any>(`${API}/orders/${id}/status`, { status }, { headers: this.auth.headers }).pipe(timeout(10000), map(r => unwrap(r, 'order') as Order)); }

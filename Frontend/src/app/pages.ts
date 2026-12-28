@@ -449,3 +449,47 @@ export class InfoComponent {
     return pages[this.page] || pages['contact'];
   }
 }
+
+@Component({
+  selector: 'app-pre-order', standalone: true, imports: [CommonModule, FormsModule, FlowerComponent],
+  template: `
+  <section class="wrap" style="padding:44px 20px 80px;max-width:720px">
+    <div class="section-head"><span class="eyebrow">Looking for something? <app-flower></app-flower></span>
+      <h2>Pre-Order</h2>
+      <p style="color:var(--muted);max-width:520px;margin:12px auto 0">Tell us the product you want — name and brand — and we'll do our best to get it for you, then contact you on your phone.</p></div>
+    @if (done()) { <div class="banner ok" style="text-align:center;padding:28px">Thank you 🌸 Your pre-order request is saved. We'll contact you soon.</div> }
+    @else {
+      @if (error()) { <div class="banner error">{{error()}}</div> }
+      <form (ngSubmit)="submit()" style="background:var(--white);border:1px solid #eee5cf;border-radius:20px;padding:28px">
+        <div class="field"><label class="lbl">Product name *</label>
+          <input class="input" name="productName" [(ngModel)]="form.productName" placeholder="e.g. Rare Beauty Soft Pinch Blush" required></div>
+        <div class="field"><label class="lbl">Brand</label>
+          <input class="input" name="brand" [(ngModel)]="form.brand" placeholder="Brand name"></div>
+        <div class="form-grid">
+          <div class="field"><label class="lbl">Your name *</label>
+            <input class="input" name="customerName" [(ngModel)]="form.customerName" required></div>
+          <div class="field"><label class="lbl">Phone / WhatsApp *</label>
+            <input class="input" name="phone" [(ngModel)]="form.phone" placeholder="01xxxxxxxxx" required></div>
+        </div>
+        <div class="field"><label class="lbl">Notes</label>
+          <textarea class="input" name="notes" [(ngModel)]="form.notes" rows="3" placeholder="Shade, size, or anything else…"></textarea></div>
+        <button class="btn block" [disabled]="busy()">{{busy() ? 'Sending…' : 'Send pre-order request'}}</button>
+      </form>
+    }
+  </section>`,
+})
+export class PreOrderComponent {
+  form = { productName: '', brand: '', customerName: '', phone: '', notes: '' };
+  busy = signal(false); done = signal(false); error = signal('');
+  constructor(private api: ApiService) {}
+  submit() {
+    if (!this.form.productName.trim() || !this.form.customerName.trim() || !this.form.phone.trim()) {
+      this.error.set('Please fill product name, your name and phone.'); return;
+    }
+    this.busy.set(true); this.error.set('');
+    this.api.createPreOrder(this.form).subscribe({
+      next: () => { this.busy.set(false); this.done.set(true); },
+      error: () => { this.busy.set(false); this.error.set('Could not send right now — please try again or message us on Instagram @elare.eg'); },
+    });
+  }
+}

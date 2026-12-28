@@ -75,6 +75,7 @@ const blankProduct = (): any => ({ name: '', brand: 'ELARE', category: 'makeup',
     <div class="tabs">
       <button class="chip" [class.active]="tab()==='products'" (click)="tab.set('products')">Products</button>
       <button class="chip" [class.active]="tab()==='orders'" (click)="tab.set('orders')">Orders @if(pending()){({{pending()}})}</button>
+      <button class="chip" [class.active]="tab()==='preorders'" (click)="tab.set('preorders')">Pre-Orders @if(newPreOrders()){({{newPreOrders()}})}</button>
       <button class="chip" [class.active]="tab()==='settings'" (click)="tab.set('settings')">Settings</button>
     </div>
 
@@ -200,6 +201,18 @@ const blankProduct = (): any => ({ name: '', brand: 'ELARE', category: 'makeup',
         </div> }
     }
 
+    @if (tab()==='preorders') {
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Date</th><th>Product</th><th>Brand</th><th>Customer</th><th>Notes</th><th>Status</th></tr>
+        @for (r of preOrders(); track r._id) {
+          <tr><td>{{r.createdAt | date:'d MMM, h:mm a'}}</td><td><strong>{{r.productName}}</strong></td><td>{{r.brand}}</td>
+            <td>{{r.customerName}}<br><span style="color:var(--muted)">{{r.phone}}</span></td><td>{{r.notes}}</td>
+            <td><select class="input" style="width:auto;padding:8px" [ngModel]="r.status" (ngModelChange)="setPreStatus(r,$event)">
+              @for (st of preStatuses; track st) { <option [value]="st">{{st}}</option> }</select></td></tr> }
+        @if (!preOrders().length && !loading()) { <tr><td colspan="6" style="text-align:center;color:var(--muted)">No pre-order requests yet.</td></tr> }
+      </table></div>
+    }
+
     @if (tab()==='settings') {
       <form class="panel" (ngSubmit)="saveSettings()">
         <h3 style="font-size:26px;margin-bottom:18px">Store settings</h3>
@@ -223,7 +236,8 @@ const blankProduct = (): any => ({ name: '', brand: 'ELARE', category: 'makeup',
   </section>`,
 })
 export class AdminComponent implements OnInit {
-  tab = signal<'products' | 'orders' | 'settings'>('products');
+  tab = signal<'products' | 'orders' | 'preorders' | 'settings'>('products');
+  preOrders = signal<any[]>([]); preStatuses = ['new', 'contacted', 'ordered', 'done', 'cancelled'];
   products = signal<Product[]>([]); orders = signal<Order[]>([]);
   loading = signal(true); busy = signal(false); uploading = signal(false);
   error = signal(''); notice = signal(''); editing = signal(false);
@@ -240,9 +254,12 @@ export class AdminComponent implements OnInit {
     this.api.getProducts({}, true).subscribe({ next: l => { this.products.set(l); this.loading.set(false); },
       error: e => { this.fail(e); this.loading.set(false); } });
     this.api.getOrders().subscribe({ next: l => this.orders.set(l), error: e => this.fail(e) });
+    this.api.getPreOrders().subscribe({ next: l => this.preOrders.set(l), error: () => {} });
   }
   private fail(e: any) { this.error.set(apiError(e)); if (e?.status === 401) { this.auth.logout(); this.router.navigate(['/admin/login']); } }
   private ok(msg: string) { this.notice.set(msg); this.error.set(''); setTimeout(() => this.notice.set(''), 3500); }
+  newPreOrders() { return this.preOrders().filter(r => r.status === 'new').length; }
+  setPreStatus(r: any, status: string) { this.api.setPreOrderStatus(r._id, status).subscribe({ next: u => { r.status = u.status; this.ok('Pre-order updated'); }, error: e => this.fail(e) }); }
   pending() { return this.orders().filter(o => o.status === 'pending').length; }
   revenue() { return this.orders().filter(o => o.status !== 'cancelled').reduce((a, o) => a + (o.total || 0), 0); }
   itemCount(o: Order) { return o.items?.reduce((a, i) => a + i.qty, 0) || 0; }

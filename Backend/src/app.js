@@ -31,6 +31,7 @@ app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/settings', require('./routes/settingsRoutes'));
 app.use('/api/upload', require('./routes/uploadRoutes'));
+app.use('/api/pre-orders', require('./routes/preOrderRoutes'));
 
 app.use(notFound);
 app.use(errorHandler);
