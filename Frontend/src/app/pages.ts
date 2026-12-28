@@ -51,7 +51,7 @@ const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601
   <section class="section wrap" style="padding-top:26px;padding-bottom:6px">
     <div class="tiles">
       <a class="tile" routerLink="/shop/makeup"><img [src]="makeupImg" alt="Makeup">
-        <div class="cap"><span class="eyebrow" style="color:var(--pink)">Blush · Lipstick · Foundation</span><h3>Makeup</h3><span>Shop now →</span></div></a>
+        <div class="cap"><span class="eyebrow" style="color:var(--pink)">Face · Lips · Eyes · Bundles</span><h3>Makeup</h3><span>Shop now →</span></div></a>
       <a class="tile" routerLink="/shop/perfumes"><img [src]="perfumeImg" alt="Perfumes">
         <div class="cap"><span class="eyebrow" style="color:var(--pink)">Floral · Musk · Oriental</span><h3>Perfumes</h3><span>Shop now →</span></div></a>
       <a class="tile" routerLink="/shop/offers"><img [src]="heroImg" alt="Offers">
@@ -115,7 +115,7 @@ export class HomeComponent implements OnInit {
   template: `
   <section class="wrap" style="padding:38px 20px 70px">
     <p style="color:var(--muted);font-size:14px"><a routerLink="/">Home</a> &nbsp;/&nbsp; {{title()}}</p>
-    <h1 style="font-size:clamp(36px,6vw,56px);margin:8px 0 26px">{{title()}}</h1>
+    <h1 style="font-size:clamp(36px,6vw,56px);margin:8px 0 26px">{{brand() || title()}}</h1>@if(brand()){<p style="color:var(--muted);margin:-16px 0 20px">{{title()}} by {{brand()}} · <button class="link-u" (click)="reset()">clear</button></p>}
     <div class="chips">
       @for (s of subs(); track s) {
         <button class="chip" [class.active]="sub()===s" (click)="setSub(s)">{{s}}</button>
@@ -137,22 +137,22 @@ export class HomeComponent implements OnInit {
 export class ShopComponent implements OnInit, OnChanges {
   @Input() category = 'makeup';
   all = signal<Product[]>([]); shown = signal<Product[]>([]); loading = signal(true);
-  sub = signal('All'); search = ''; sort = 'featured';
+  sub = signal('All'); brand = signal(''); search = ''; sort = 'featured';
   constructor(private api: ApiService, private route: ActivatedRoute) {}
   title() { return ({ makeup: 'All Makeup', perfumes: 'All Perfumes', offers: 'Offers', all: 'Shop All' } as any)[this.category] || 'Shop'; }
   subs() { return ['All', ...(this.category === 'perfumes' ? PERFUME_SUBS : this.category === 'makeup' ? MAKEUP_SUBS : [...MAKEUP_SUBS, ...PERFUME_SUBS])]; }
-  ngOnInit() { this.route.queryParams.subscribe(qp => { if (qp['search']) this.search = qp['search']; this.load(); }); }
-  ngOnChanges() { this.sub.set('All'); this.load(); }
+  ngOnInit() { this.route.queryParams.subscribe(qp => { this.search = qp['search'] || ''; this.brand.set(qp['brand'] || ''); this.sub.set(qp['sub'] || 'All'); this.load(); }); }
+  ngOnChanges() { this.load(); }
   private load() {
     this.loading.set(true);
     const q = this.category === 'offers' ? { offer: true } : this.category === 'all' ? {} : { category: this.category };
     this.api.getProducts(q).subscribe(l => { this.all.set(l); this.loading.set(false); this.apply(); });
   }
   setSub(s: string) { this.sub.set(s); this.apply(); }
-  reset() { this.sub.set('All'); this.search = ''; this.apply(); }
+  reset() { this.sub.set('All'); this.brand.set(''); this.search = ''; this.apply(); }
   apply() {
     let l = this.all().filter(p =>
-      (this.sub() === 'All' || p.subcategory === this.sub()) &&
+      (this.sub() === 'All' || p.subcategory === this.sub()) && (!this.brand() || p.brand.toLowerCase() === this.brand().toLowerCase()) &&
       (!this.search || `${p.brand} ${p.name} ${p.subcategory}`.toLowerCase().includes(this.search.toLowerCase())));
     if (this.sort === 'price-asc') l = [...l].sort((a, b) => a.price - b.price);
     if (this.sort === 'price-desc') l = [...l].sort((a, b) => b.price - a.price);

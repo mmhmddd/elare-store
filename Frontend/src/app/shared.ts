@@ -2,7 +2,7 @@ import { Component, Input, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Product, egp } from './models';
+import { Product, egp, MAKEUP_SUBS, PERFUME_SUBS } from './models';
 import { ApiService, CartService, imgUrl } from './services';
 
 export const FLOWER = `<svg class="flower" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/><circle cx="12" cy="12" r="2.1" fill="#f6f4e9"/></svg>`;
@@ -165,6 +165,13 @@ export class CartDrawerComponent {
     .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 0;gap:10px}
     .logo img{height:62px;width:auto;display:block}
     nav.main{display:flex;justify-content:center;gap:44px;border-top:1px solid #e9e1ca;padding:13px 0}
+    .nav-item{position:relative;padding-bottom:6px;margin-bottom:-6px}
+    .dropdown{position:absolute;top:100%;left:50%;transform:translate(-50%,8px);min-width:230px;background:var(--cream);border:1px solid var(--line);border-radius:14px;box-shadow:0 22px 44px rgba(75,56,15,.16);padding:14px 18px;opacity:0;visibility:hidden;transition:.22s;z-index:120;text-align:left}
+    .nav-item:hover .dropdown,.nav-item:focus-within .dropdown{opacity:1;visibility:visible;transform:translate(-50%,0)}
+    .dropdown h5{margin:4px 0 8px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-weight:500}
+    .dropdown a{display:block;padding:6px 0;font-size:14px;letter-spacing:.06em;text-transform:none;border:0;color:var(--brown)}
+    .dropdown a:hover{color:var(--rose)}
+    .mobile-sub{padding:2px 0 10px 14px}.mobile-sub a{font-size:13px;letter-spacing:.14em;padding:8px 0;border:0;color:#6b5a38}
     nav.main a{letter-spacing:.3em;text-transform:uppercase;font-size:13px;font-weight:500;color:var(--brown);padding-bottom:4px;border-bottom:2px solid transparent;transition:.2s}
     nav.main a:hover{color:var(--rose)} nav.main a.active{border-color:var(--brown)}
     .icons{display:flex;justify-content:flex-end;gap:10px}
@@ -193,13 +200,31 @@ export class CartDrawerComponent {
           <button class="btn" type="submit">Search</button></form></div>
       }
       <nav class="main">
-        <a routerLink="/shop/makeup" routerLinkActive="active">Makeup</a>
-        <a routerLink="/shop/perfumes" routerLinkActive="active">Perfumes</a>
-        <a routerLink="/shop/offers" routerLinkActive="active">Offers</a>
+        <div class="nav-item">
+          <a routerLink="/shop/makeup" routerLinkActive="active">Makeup</a>
+          <div class="dropdown">
+            <h5>Shop by category</h5>
+            @for (s of makeupSubs; track s) { <a routerLink="/shop/makeup" [queryParams]="{sub:s}">{{s}}</a> }
+            @if (makeupBrands().length) { <h5 style="margin-top:12px">Brands</h5>
+              @for (b of makeupBrands(); track b) { <a routerLink="/shop/makeup" [queryParams]="{brand:b}">{{b}}</a> } }
+          </div>
+        </div>
+        <div class="nav-item">
+          <a routerLink="/shop/perfumes" routerLinkActive="active">Perfumes</a>
+          <div class="dropdown">
+            <h5>Perfume brands</h5>
+            @for (b of perfumeBrands(); track b) { <a routerLink="/shop/perfumes" [queryParams]="{brand:b}">{{b}}</a> }
+            <h5 style="margin-top:12px">Shop by family</h5>
+            @for (s of perfumeSubs; track s) { <a routerLink="/shop/perfumes" [queryParams]="{sub:s}">{{s}}</a> }
+          </div>
+        </div>
+        <div class="nav-item"><a routerLink="/shop/offers" routerLinkActive="active">Offers</a></div>
       </nav>
       <nav class="mobile-menu" [class.open]="menuOpen()">
         <a routerLink="/shop/makeup" (click)="menuOpen.set(false)">Makeup</a>
+        <div class="mobile-sub">@for (s of makeupSubs; track s) { <a routerLink="/shop/makeup" [queryParams]="{sub:s}" (click)="menuOpen.set(false)">{{s}}</a> }</div>
         <a routerLink="/shop/perfumes" (click)="menuOpen.set(false)">Perfumes</a>
+        <div class="mobile-sub">@for (b of perfumeBrands(); track b) { <a routerLink="/shop/perfumes" [queryParams]="{brand:b}" (click)="menuOpen.set(false)">{{b}}</a> }</div>
         <a routerLink="/shop/offers" (click)="menuOpen.set(false)">Offers</a>
         <a routerLink="/cart" (click)="menuOpen.set(false)">Your bag ({{cart.count()}})</a>
       </nav>
@@ -208,11 +233,19 @@ export class CartDrawerComponent {
 })
 export class HeaderComponent implements OnInit {
   menuOpen = signal(false); searchOpen = signal(false); q = '';
+  makeupSubs = MAKEUP_SUBS; perfumeSubs = PERFUME_SUBS;
+  makeupBrands = signal<string[]>([]); perfumeBrands = signal<string[]>([]);
   private msgs = ['Free delivery on orders over EGP 3,000', '7-day returns on unopened items', 'Authentic products, delivered across Egypt'];
   private idx = signal(0);
   announce = () => this.msgs[this.idx()];
-  constructor(public cart: CartService, private router: Router) {}
-  ngOnInit() { setInterval(() => this.idx.update(i => (i + 1) % this.msgs.length), 4000); }
+  constructor(public cart: CartService, private router: Router, private api: ApiService) {}
+  ngOnInit() {
+    setInterval(() => this.idx.update(i => (i + 1) % this.msgs.length), 4000);
+    this.api.getProducts({}).subscribe(list => {
+      const brands = (cat: string) => [...new Set(list.filter(p => p.category === cat).map(p => p.brand))].sort();
+      this.makeupBrands.set(brands('makeup')); this.perfumeBrands.set(brands('perfumes'));
+    });
+  }
   doSearch() { this.searchOpen.set(false); this.router.navigate(['/shop/all'], { queryParams: { search: this.q } }); }
 }
 

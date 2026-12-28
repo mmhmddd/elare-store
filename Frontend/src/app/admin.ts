@@ -39,7 +39,7 @@ export class AdminLoginComponent {
   }
 }
 
-const blankProduct = (): any => ({ name: '', brand: 'ELARE', category: 'makeup', subcategory: 'Blush', price: 0, oldPrice: null,
+const blankProduct = (): any => ({ name: '', brand: 'ELARE', category: 'makeup', subcategory: 'Face', price: 0, oldPrice: null,
   description: '', sizeMl: null, sizeType: null, images: [], shades: [], stock: 0, inStock: true,
   isOffer: false, isAddon: false, isFeatured: false });
 

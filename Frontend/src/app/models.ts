@@ -23,6 +23,6 @@ export interface CartItem {
   image: string; shadeName?: string; qty: number; stock: number;
 }
 export const egp = (n: number) => 'EGP ' + Number(n || 0).toLocaleString('en-EG');
-export const MAKEUP_SUBS = ['Blush', 'Bronzer', 'Brow', 'Brushes & Tools', 'Lipstick', 'Foundation'];
+export const MAKEUP_SUBS = ['Face', 'Lips', 'Eyes', 'Bundles'];
 export const PERFUME_SUBS = ['Floral', 'Woody', 'Musk', 'Fresh', 'Oriental'];
 export const ORDER_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
