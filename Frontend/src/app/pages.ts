@@ -14,17 +14,17 @@ const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601
   selector: 'app-home', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, FlowerComponent],
   styles: [`
     .hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#f6f4e9 0%,#f3d9dc 55%,#e8b4bc 130%)}
-    .hero-in{display:grid;grid-template-columns:1fr;gap:34px;align-items:center;padding:56px 0 64px}
-    @media(min-width:900px){.hero-in{grid-template-columns:1.05fr .95fr;padding:84px 0}}
+    .hero-in{display:grid;grid-template-columns:1fr;gap:24px;align-items:center;padding:34px 0 38px}
+    @media(min-width:900px){.hero-in{grid-template-columns:1.05fr .95fr;padding:52px 0 44px}}
     .hero h1{font-size:clamp(40px,6.5vw,68px)} .hero h1 em{color:var(--rose)}
-    .hero-img{border-radius:170px 170px 24px 24px;overflow:hidden;border:6px solid rgba(255,253,246,.7);box-shadow:0 30px 60px rgba(183,110,121,.35);aspect-ratio:4/5;max-height:560px;width:100%}
+    .hero-img{border-radius:170px 170px 24px 24px;overflow:hidden;border:6px solid rgba(255,253,246,.7);box-shadow:0 30px 60px rgba(183,110,121,.35);aspect-ratio:4/5;max-height:440px;width:100%}
     .hero-img img{width:100%;height:100%;object-fit:cover}
     .petal{position:absolute;color:rgba(232,180,188,.55);pointer-events:none}
-    .tiles{display:grid;grid-template-columns:1fr;gap:20px}@media(min-width:760px){.tiles{grid-template-columns:1fr 1fr}}
-    .tile{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/10;display:block}
+    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:900px;margin:0 auto}@media(min-width:760px){.tiles{gap:18px}}
+    .tile{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/4;display:block}@media(min-width:760px){.tile{aspect-ratio:4/3}}
     .tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.tile:hover img{transform:scale(1.06)}
-    .tile .cap{position:absolute;inset:auto 0 0 0;padding:44px 26px 22px;background:linear-gradient(transparent,rgba(75,56,15,.72));color:var(--cream)}
-    .tile .cap h3{color:var(--cream);font-size:32px}
+    .tile .cap{position:absolute;inset:auto 0 0 0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(75,56,15,.72));color:var(--cream);text-align:center}.tile .cap .eyebrow{display:none}@media(min-width:760px){.tile .cap{padding:36px 20px 16px}.tile .cap .eyebrow{display:block}}
+    .tile .cap h3{color:var(--cream);font-size:18px;margin:2px 0}@media(min-width:760px){.tile .cap h3{font-size:26px}}
     .story{background:linear-gradient(120deg,var(--pink),var(--cream2));border-radius:28px;padding:48px 30px;text-align:center}
     .perks{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;text-align:center}
     @media(min-width:860px){.perks{grid-template-columns:repeat(4,1fr)}}
@@ -48,12 +48,14 @@ const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601
     </div>
   </section>
 
-  <section class="section wrap" style="padding-bottom:10px">
+  <section class="section wrap" style="padding-top:26px;padding-bottom:6px">
     <div class="tiles">
       <a class="tile" routerLink="/shop/makeup"><img [src]="makeupImg" alt="Makeup">
         <div class="cap"><span class="eyebrow" style="color:var(--pink)">Blush · Lipstick · Foundation</span><h3>Makeup</h3><span>Shop now →</span></div></a>
       <a class="tile" routerLink="/shop/perfumes"><img [src]="perfumeImg" alt="Perfumes">
         <div class="cap"><span class="eyebrow" style="color:var(--pink)">Floral · Musk · Oriental</span><h3>Perfumes</h3><span>Shop now →</span></div></a>
+      <a class="tile" routerLink="/shop/offers"><img [src]="heroImg" alt="Offers">
+        <div class="cap"><span class="eyebrow" style="color:var(--pink)">Limited time</span><h3>Offers</h3><span>Shop now →</span></div></a>
     </div>
   </section>
 

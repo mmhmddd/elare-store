@@ -13,7 +13,7 @@ export class FlowerComponent {}
 @Component({
   selector: 'app-product-card', standalone: true, imports: [CommonModule, RouterLink],
   template: `
-  <article class="card">
+  <article class="card" style="position:relative">
     <a class="ph" [routerLink]="['/product', p._id]">
       @if (p.isOffer && p.inStock) { <span class="badge">Offer</span> }
       @if (p.isFeatured && !p.isOffer && p.inStock) { <span class="badge new">New</span> }
@@ -21,22 +21,35 @@ export class FlowerComponent {}
       <img [src]="img(p.images[0])" [alt]="p.name" loading="lazy" (error)="onErr($event)">
       @if (p.images[1]) { <img class="alt" [src]="img(p.images[1])" [alt]="p.name" loading="lazy" (error)="onErr($event)"> }
     </a>
+    <button class="wish" [class.on]="wished()" (click)="toggleWish()" [attr.aria-label]="wished() ? 'Remove from wishlist' : 'Add to wishlist'" [attr.aria-pressed]="wished()">
+      <svg viewBox="0 0 24 24" [attr.fill]="wished() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 6.9 5.6 5 8 5c1.7 0 3.2.9 4 2.2C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.9 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9Z"/></svg>
+    </button>
     <div class="body">
       <span class="brand">{{p.brand}} · {{p.subcategory}}</span>
       <a class="name" [routerLink]="['/product', p._id]">{{p.name}}</a>
-      @if (p.sizeMl) { <span style="color:var(--muted);font-size:13px">{{p.sizeType==='mini'?'Mini':'Full size'}} · {{p.sizeMl}} ml</span> }
-      <div><span class="price">{{egp(p.price)}}</span>@if(p.oldPrice){<span class="old">{{egp(p.oldPrice)}}</span>}</div>
+      <span class="size-line" style="color:var(--muted);font-size:13px">@if (p.sizeMl) {{{p.sizeType==='mini'?'Mini':'Full size'}} · {{p.sizeMl}} ml}</span>
+      <div class="price-row"><span class="price">{{egp(p.price)}}</span>@if(p.oldPrice){<span class="old">{{egp(p.oldPrice)}}</span>}</div>
       <div class="quick">
-        <button class="btn small block" [disabled]="!p.inStock || p.stock<=0" (click)="quickAdd()">
-          {{(!p.inStock || p.stock<=0) ? 'Out of stock' : (p.shades.length ? 'Choose shade' : 'Quick add +')}}
+        <button class="btn small block" [disabled]="!p.inStock || p.stock<=0" (click)="quickAdd()" style="display:flex;align-items:center;justify-content:center;gap:8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>
+          {{(!p.inStock || p.stock<=0) ? 'Out of stock' : (p.shades.length ? 'Choose shade' : 'Add to cart')}}
         </button>
       </div>
     </div>
   </article>`,
 })
-export class ProductCardComponent {
+export class ProductCardComponent implements OnInit {
   @Input({ required: true }) p!: Product;
   egp = egp; img = imgUrl;
+  wished = signal(false);
+  ngOnInit() { try { this.wished.set((JSON.parse(localStorage.getItem('elare-wishlist') || '[]') as string[]).includes(this.p._id)); } catch {} }
+  toggleWish() {
+    let list: string[] = [];
+    try { list = JSON.parse(localStorage.getItem('elare-wishlist') || '[]'); } catch {}
+    list = list.includes(this.p._id) ? list.filter(id => id !== this.p._id) : [...list, this.p._id];
+    try { localStorage.setItem('elare-wishlist', JSON.stringify(list)); } catch {}
+    this.wished.set(list.includes(this.p._id));
+  }
   constructor(private cart: CartService, private router: Router) {}
   onErr(e: Event) { (e.target as HTMLImageElement).src = 'assets/logo.svg'; }
   quickAdd() { if (this.p.shades.length) this.router.navigate(['/product', this.p._id]); else this.cart.add(this.p); }
