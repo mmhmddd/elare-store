@@ -43,7 +43,6 @@ const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601
           <a class="btn" routerLink="/shop/makeup">Shop makeup</a>
           <a class="btn ghost" routerLink="/shop/perfumes">Shop perfumes</a>
         </div>
-        <p style="color:var(--muted);font-size:14px;margin-top:20px">Free delivery over {{egp(api.settings().freeDeliveryThreshold)}} · 7-day returns · Authentic</p>
       </div>
       <div class="hero-img fade-up"><img [src]="heroImg" alt="Elaré makeup"></div>
     </div>
