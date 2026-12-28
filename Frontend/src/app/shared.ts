@@ -264,8 +264,8 @@ export class HeaderComponent implements OnInit {
     @media(min-width:860px){.cols{grid-template-columns:1.4fr 1fr 1fr 1.4fr}}
     h4{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:var(--pink2);margin:0 0 18px;font-weight:500}
     a.fl{display:block;padding:6px 0;color:#efe6cf;opacity:.9} a.fl:hover{opacity:1;color:var(--pink)}
-    .logo-badge{background:var(--cream);border-radius:16px;display:inline-block;padding:8px 18px}
-    .logo-badge img{height:64px;display:block}
+    .logo-badge{display:inline-block;background:transparent}
+    .logo-badge img{height:78px;display:block}
     .join{display:flex}.join input{flex:1;padding:13px 15px;border:1px solid #7a6435;background:transparent;color:var(--cream);font-family:inherit;outline:none;border-radius:10px 0 0 10px;min-width:0}
     .join input::placeholder{color:#c9b98d}.join button{border-radius:0 10px 10px 0}
   `],
@@ -273,7 +273,7 @@ export class HeaderComponent implements OnInit {
   <footer>
     <div class="wrap cols">
       <div>
-        <span class="logo-badge"><img src="assets/logo.svg" alt="Elaré"></span>
+        <span class="logo-badge"><img src="assets/logo-light.svg" alt="Elaré"></span>
         <p style="opacity:.85;max-width:320px">Soft, feminine beauty — makeup, perfumes & skincare chosen with love, delivered across Egypt. <app-flower></app-flower></p>
         @if (api.settings().whatsapp) { <a class="fl" [href]="waLink()" target="_blank" rel="noopener">WhatsApp {{api.settings().whatsapp}}</a> }
         <a class="fl" href="https://www.instagram.com/elare.eg" target="_blank" rel="noopener">Instagram &#64;elare.eg</a>

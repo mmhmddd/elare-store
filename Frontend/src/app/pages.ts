@@ -14,33 +14,31 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
 @Component({
   selector: 'app-home', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, FlowerComponent],
   styles: [`
-    .hero{position:relative;overflow:hidden;background:radial-gradient(720px 420px at 88% -10%,#f7cdd3 0%,transparent 60%),radial-gradient(560px 380px at -10% 110%,#efe3c2 0%,transparent 55%),linear-gradient(125deg,#fbf8ee 0%,#f6f4e9 38%,#f6dde0 78%,#efc3ca 125%)}
-    .hero::after{content:"";position:absolute;inset:auto -10% -46% -10%;height:220px;background:radial-gradient(50% 100% at 50% 0%,rgba(255,253,246,.75),transparent 70%);pointer-events:none}
-    .hero-in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:30px;align-items:center;padding-top:38px;padding-bottom:44px}
-    @media(min-width:900px){.hero-in{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;padding-top:64px;padding-bottom:58px}}
-    .hero-copy{min-width:0;max-width:560px}
-    .hero-pill{display:inline-flex;align-items:center;gap:9px;background:rgba(255,253,246,.72);border:1px solid rgba(183,110,121,.35);color:var(--rose);border-radius:999px;padding:8px 16px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;backdrop-filter:blur(4px)}
-    .hero h1{font-size:clamp(42px,11vw,72px);line-height:1.04;margin:20px 0 0;letter-spacing:.005em}
-    @media(min-width:900px){.hero h1{font-size:clamp(56px,5.6vw,76px)}}
-    .hero h1 em{color:var(--rose);font-style:italic}
-    .hero-rule{display:flex;align-items:center;gap:12px;margin:22px 0 18px;color:var(--rose)}
-    .hero-rule::before,.hero-rule::after{content:"";height:1px;width:44px;background:linear-gradient(90deg,transparent,var(--pink2))}
-    .hero-rule::after{background:linear-gradient(90deg,var(--pink2),transparent)}
-    .hero-sub{font-size:17px;line-height:1.65;color:#6b5a38;max-width:470px;margin:0}
-    .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-    .hero-ctas .btn{box-shadow:0 14px 28px rgba(75,56,15,.18)}
-    .hero-trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7d6a45}
-    .hero-trust span{display:inline-flex;align-items:center;gap:7px}.hero-trust i{width:6px;height:6px;border-radius:50%;background:var(--rose);display:inline-block}
-    .hero-visual{position:relative;min-width:0;max-width:520px;width:100%;margin:0 auto}
-    .hero-visual::before{content:"";position:absolute;inset:18px -14px -18px 18px;border:1px solid rgba(183,110,121,.45);border-radius:210px 210px 30px 30px;pointer-events:none}
-    .hero-img{position:relative;border-radius:210px 210px 30px 30px;overflow:hidden;border:7px solid rgba(255,253,246,.85);box-shadow:0 34px 64px rgba(183,110,121,.38);aspect-ratio:4/5;max-height:500px;width:100%}
-    .hero-img img{width:100%;height:100%;object-fit:cover;display:block}
-    .hero-card{position:absolute;left:14px;bottom:22px;background:rgba(255,253,246,.92);backdrop-filter:blur(6px);border:1px solid rgba(221,211,186,.9);border-radius:16px;padding:12px 16px;box-shadow:0 16px 34px rgba(75,56,15,.18);max-width:calc(100% - 28px)}
-    .hero-card strong{font-family:'Playfair Display',serif;color:var(--brown);font-size:17px;display:block;line-height:1.2}
-    .hero-card span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--rose)}
-    .hero-badge{position:absolute;top:20px;right:14px;background:var(--brown);color:var(--cream);border-radius:999px;padding:9px 15px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;box-shadow:0 12px 26px rgba(75,56,15,.28)}
-    .petal{position:absolute;color:rgba(183,110,121,.34);pointer-events:none;z-index:0}
-    @media(max-width:640px){.hero-copy{text-align:center;margin:0 auto}.hero-rule{justify-content:center}.hero-sub{margin:0 auto}.hero-ctas{justify-content:center}.hero-ctas .btn{flex:1 1 150px}.hero-trust{justify-content:center}.hero-visual{max-width:430px}.hero-in{padding-top:32px;padding-bottom:40px}}
+    .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#f9e8ea 0%,#f6f4e9 62%,var(--cream) 100%);text-align:center}
+    .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(620px 340px at 50% -8%,rgba(232,180,188,.65),transparent 65%),radial-gradient(420px 300px at 6% 30%,rgba(243,217,220,.8),transparent 70%),radial-gradient(420px 300px at 94% 30%,rgba(243,217,220,.8),transparent 70%);pointer-events:none}
+    .hero-in{position:relative;z-index:1;padding-top:34px;padding-bottom:0}
+    @media(min-width:900px){.hero-in{padding-top:48px}}
+    .hero-eyebrow{letter-spacing:.42em;text-transform:uppercase;font-size:10px;color:var(--rose);font-weight:600;margin:0}
+    .hero-logo{width:min(430px,82vw);height:auto;display:block;margin:2px auto 0;filter:drop-shadow(0 10px 22px rgba(75,56,15,.14))}
+    @media(min-width:900px){.hero-logo{width:520px}}
+    .hero-tag{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(21px,5.4vw,32px);color:var(--brown);margin:2px auto 0;line-height:1.25;max-width:640px;padding:0 6px}
+    .hero-tag em{color:var(--rose)}
+    .hero-sub{font-size:15px;line-height:1.65;color:#6b5a38;max-width:520px;margin:12px auto 0;padding:0 8px}
+    .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:22px;padding:0 4px}
+    .hero-ctas .btn{box-shadow:0 14px 28px rgba(75,56,15,.18);flex:0 1 auto}
+    @media(max-width:480px){.hero-ctas .btn{flex:1 1 140px;padding-left:14px;padding-right:14px}}
+    .hero-arches{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:880px;margin:34px auto 0;padding:0 18px}
+    @media(min-width:760px){.hero-arches{gap:22px;margin-top:44px}}
+    .arch{position:relative;border-radius:999px 999px 18px 18px;overflow:hidden;border:5px solid rgba(255,253,246,.9);box-shadow:0 24px 44px rgba(183,110,121,.30);aspect-ratio:3/4.1;display:block;background:var(--pink)}
+    .arch.mid{transform:translateY(-16px)}
+    @media(min-width:760px){.arch.mid{transform:translateY(-26px)}}
+    .arch img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}.arch:hover img{transform:scale(1.06)}
+    .arch span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(246,244,233,.92);color:var(--brown);border-radius:999px;padding:6px 14px;font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;white-space:nowrap;max-width:92%}
+    .marquee{position:relative;z-index:1;margin-top:30px;background:var(--brown);color:var(--cream);overflow:hidden;padding:11px 0;transform:rotate(-.6deg) scale(1.02)}
+    .marquee-track{display:flex;gap:0;width:max-content;animation:mq 26s linear infinite;font-size:11px;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap}
+    .marquee-track span{padding:0 18px}
+    @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .petal{position:absolute;color:rgba(183,110,121,.38);pointer-events:none;z-index:0}
     .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1000px;margin:0 auto}@media(min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}}@media(min-width:760px){.tiles{gap:18px}}
     .tile{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/4;display:block}@media(min-width:760px){.tile{aspect-ratio:4/3}}
     .tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.tile:hover img{transform:scale(1.06)}
@@ -53,26 +51,28 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
   `],
   template: `
   <section class="hero">
-    <svg class="petal" style="top:22px;left:3%" width="58" height="58" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/></svg>
-    <svg class="petal" style="bottom:26px;right:4%" width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/></svg>
+    <svg class="petal" style="top:26px;left:4%" width="54" height="54" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/></svg>
+    <svg class="petal" style="top:90px;right:5%" width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/></svg>
+    <svg class="petal" style="top:46%;left:2%" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/></svg>
     <div class="wrap hero-in">
-      <div class="hero-copy fade-up">
-        <span class="hero-pill">Elaré 🌸 Makeup, Perfumes &amp; Skincare</span>
-        <h1>Soft beauty,<br><em>made to bloom.</em></h1>
-        <div class="hero-rule" aria-hidden="true">🌸</div>
-        <p class="hero-sub">Pretty, feminine makeup and fragrances — blush, lipstick, foundation and perfumes chosen with love, just for you.</p>
-        <div class="hero-ctas">
-          <a class="btn" routerLink="/shop/makeup">Shop makeup</a>
-          <a class="btn ghost" routerLink="/shop/perfumes">Shop perfumes</a>
-        </div>
-        <div class="hero-trust"><span><i></i>Authentic</span><span><i></i>Chosen with love</span><span><i></i>Across Egypt</span></div>
-      </div>
-      <div class="hero-visual fade-up">
-        <div class="hero-img"><img [src]="heroImg" alt="Elaré makeup"></div>
-        <div class="hero-badge">New arrivals 🌸</div>
-        <div class="hero-card"><span>Makeup · Perfumes · Skincare · Offers</span><strong>Pretty things, picked for you</strong></div>
+      <p class="hero-eyebrow fade-up">Makeup · Perfumes · Skincare</p>
+      <img class="hero-logo fade-up" src="assets/logo.svg" alt="Elaré">
+      <p class="hero-tag fade-up">Soft beauty, <em>made to bloom.</em></p>
+      <p class="hero-sub fade-up">Pretty, feminine makeup, fragrances and skincare — chosen with love, just for you. 🌸</p>
+      <div class="hero-ctas fade-up">
+        <a class="btn" routerLink="/shop/all">Shop all</a>
+        <a class="btn ghost" routerLink="/shop/offers">Today's offers</a>
       </div>
     </div>
+    <div class="hero-arches fade-up">
+      <a class="arch" routerLink="/shop/makeup"><img [src]="makeupImg" alt="Makeup"><span>Makeup</span></a>
+      <a class="arch mid" routerLink="/shop/perfumes"><img [src]="perfumeImg" alt="Perfumes"><span>Perfumes</span></a>
+      <a class="arch" routerLink="/shop/skincare"><img [src]="skincareImg" alt="Skincare"><span>Skincare</span></a>
+    </div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track">
+      <span>Authentic 🌸</span><span>Chosen with love 🌸</span><span>Delivered across Egypt 🌸</span><span>InstaPay &amp; Vodafone Cash 🌸</span><span>New arrivals weekly 🌸</span>
+      <span>Authentic 🌸</span><span>Chosen with love 🌸</span><span>Delivered across Egypt 🌸</span><span>InstaPay &amp; Vodafone Cash 🌸</span><span>New arrivals weekly 🌸</span>
+    </div></div>
   </section>
 
   <section class="section wrap" style="padding-top:26px;padding-bottom:6px">
