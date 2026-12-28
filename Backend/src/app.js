@@ -13,10 +13,12 @@ const clientUrls = (process.env.CLIENT_URL || '').split(',').map((s) => s.trim()
 app.use(cors(clientUrls.length ? { origin: clientUrls } : undefined));
 
 app.use(express.json({ limit: '2mb' }));
+if (process.env.VERCEL && process.env.MONGO_URI) { require('./config/db')(); }
 app.use(express.urlencoded({ extended: true }));
 
 // Uploaded images: Backend/uploads/ served at /uploads/<filename>
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+const os = require('os');
+app.use('/uploads', express.static(process.env.VERCEL ? path.join(os.tmpdir(), 'elare-uploads') : path.join(__dirname, '..', 'uploads')));
 
 app.get('/', (req, res) => res.json({ name: 'Elare Store API', status: 'ok' }));
 app.get('/api/health', (req, res) => {

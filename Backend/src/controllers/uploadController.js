@@ -4,7 +4,9 @@ const multer = require('multer');
 
 // Files land in Backend/uploads/ and are served statically at /uploads
 // (see src/app.js). __dirname = Backend/src/controllers.
-const uploadDir = path.join(__dirname, '..', '..', 'uploads');
+const os = require('os');
+// Vercel filesystem is read-only except /tmp
+const uploadDir = process.env.VERCEL ? path.join(os.tmpdir(), 'elare-uploads') : path.join(__dirname, '..', '..', 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
