@@ -22,7 +22,7 @@ function pickProductFields(body = {}) {
 
 const isTrue = (v) => v === true || v === 'true' || v === '1';
 
-// GET /api/products?category=makeup|perfumes&subcategory=&search=&offer=true&featured=true&addon=true
+// GET /api/products?category=makeup|perfumes|skincare&subcategory=&search=&offer=true&featured=true&addon=true
 const getProducts = asyncHandler(async (req, res) => {
   const { category, subcategory, search, offer, featured, addon } = req.query;
   const filter = {};

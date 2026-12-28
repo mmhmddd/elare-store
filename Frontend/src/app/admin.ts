@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, CanActivateFn } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { inject } from '@angular/core';
-import { Product, Order, Settings, Shade, egp, MAKEUP_SUBS, PERFUME_SUBS, ORDER_STATUSES } from './models';
+import { Product, Order, Settings, Shade, egp, MAKEUP_SUBS, PERFUME_SUBS, SKINCARE_SUBS, ORDER_STATUSES } from './models';
 import { ApiService, AuthService, imgUrl, apiError } from './services';
 
 export const adminGuard: CanActivateFn = () => {
@@ -89,7 +89,7 @@ const blankProduct = (): any => ({ name: '', brand: 'ELARE', category: 'makeup',
             <div class="field"><label class="lbl">Brand</label><input class="input" name="brand" [(ngModel)]="form.brand"></div>
             <div class="field"><label class="lbl">Category</label>
               <select class="input" name="category" [(ngModel)]="form.category" (ngModelChange)="form.subcategory = subsFor()[0]">
-                <option value="makeup">Makeup</option><option value="perfumes">Perfumes</option></select></div>
+                <option value="makeup">Makeup</option><option value="perfumes">Perfumes</option><option value="skincare">Skincare</option></select></div>
             <div class="field"><label class="lbl">Subcategory</label>
               <select class="input" name="subcategory" [(ngModel)]="form.subcategory">
                 @for (s of subsFor(); track s) { <option [value]="s">{{s}}</option> }</select></div>
@@ -263,7 +263,7 @@ export class AdminComponent implements OnInit {
   pending() { return this.orders().filter(o => o.status === 'pending').length; }
   revenue() { return this.orders().filter(o => o.status !== 'cancelled').reduce((a, o) => a + (o.total || 0), 0); }
   itemCount(o: Order) { return o.items?.reduce((a, i) => a + i.qty, 0) || 0; }
-  subsFor() { return this.form.category === 'perfumes' ? PERFUME_SUBS : MAKEUP_SUBS; }
+  subsFor() { return this.form.category === 'perfumes' ? PERFUME_SUBS : this.form.category === 'skincare' ? SKINCARE_SUBS : MAKEUP_SUBS; }
   splitUrls(v: string) { return v.split(',').map(s => s.trim()).filter(Boolean); }
   logout() { this.auth.logout(); this.router.navigate(['/admin/login']); }
   onErr(e: Event) { (e.target as HTMLImageElement).src = 'assets/logo.svg'; }

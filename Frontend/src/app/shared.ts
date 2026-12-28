@@ -2,7 +2,7 @@ import { Component, Input, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Product, egp, MAKEUP_SUBS, PERFUME_SUBS } from './models';
+import { Product, egp, MAKEUP_SUBS, PERFUME_SUBS, SKINCARE_SUBS } from './models';
 import { ApiService, CartService, imgUrl } from './services';
 
 export const FLOWER = `<svg class="flower" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/><circle cx="12" cy="12" r="2.1" fill="#f6f4e9"/></svg>`;
@@ -216,6 +216,15 @@ export class CartDrawerComponent {
             @for (s of perfumeSubs; track s) { <a routerLink="/shop/perfumes" [queryParams]="{sub:s}">{{s}}</a> }
           </div>
         </div>
+        <div class="nav-item">
+          <a routerLink="/shop/skincare" routerLinkActive="active">Skincare</a>
+          <div class="dropdown">
+            <h5>Shop by category</h5>
+            @for (s of skincareSubs; track s) { <a routerLink="/shop/skincare" [queryParams]="{sub:s}">{{s}}</a> }
+            @if (skincareBrands().length) { <h5 style="margin-top:12px">Brands</h5>
+              @for (b of skincareBrands(); track b) { <a routerLink="/shop/skincare" [queryParams]="{brand:b}">{{b}}</a> } }
+          </div>
+        </div>
         <div class="nav-item"><a routerLink="/shop/offers" routerLinkActive="active">Offers</a></div>
         <div class="nav-item"><a routerLink="/pre-order" routerLinkActive="active">Pre-Order</a></div>
       </nav>
@@ -224,6 +233,8 @@ export class CartDrawerComponent {
         <div class="mobile-sub">@for (s of makeupSubs; track s) { <a routerLink="/shop/makeup" [queryParams]="{sub:s}" (click)="menuOpen.set(false)">{{s}}</a> }</div>
         <a routerLink="/shop/perfumes" (click)="menuOpen.set(false)">Perfumes</a>
         <div class="mobile-sub">@for (b of perfumeBrands(); track b) { <a routerLink="/shop/perfumes" [queryParams]="{brand:b}" (click)="menuOpen.set(false)">{{b}}</a> }</div>
+        <a routerLink="/shop/skincare" (click)="menuOpen.set(false)">Skincare</a>
+        <div class="mobile-sub">@for (s of skincareSubs; track s) { <a routerLink="/shop/skincare" [queryParams]="{sub:s}" (click)="menuOpen.set(false)">{{s}}</a> }</div>
         <a routerLink="/shop/offers" (click)="menuOpen.set(false)">Offers</a>
         <a routerLink="/pre-order" (click)="menuOpen.set(false)">Pre-Order</a>
         <a routerLink="/cart" (click)="menuOpen.set(false)">Your bag ({{cart.count()}})</a>
@@ -233,13 +244,13 @@ export class CartDrawerComponent {
 })
 export class HeaderComponent implements OnInit {
   menuOpen = signal(false); searchOpen = signal(false); q = '';
-  makeupSubs = MAKEUP_SUBS; perfumeSubs = PERFUME_SUBS;
-  makeupBrands = signal<string[]>([]); perfumeBrands = signal<string[]>([]);
+  makeupSubs = MAKEUP_SUBS; perfumeSubs = PERFUME_SUBS; skincareSubs = SKINCARE_SUBS;
+  makeupBrands = signal<string[]>([]); perfumeBrands = signal<string[]>([]); skincareBrands = signal<string[]>([]);
   constructor(public cart: CartService, private router: Router, private api: ApiService) {}
   ngOnInit() {
     this.api.getProducts({}).subscribe(list => {
       const brands = (cat: string) => [...new Set(list.filter(p => p.category === cat).map(p => p.brand))].sort();
-      this.makeupBrands.set(brands('makeup')); this.perfumeBrands.set(brands('perfumes'));
+      this.makeupBrands.set(brands('makeup')); this.perfumeBrands.set(brands('perfumes')); this.skincareBrands.set(brands('skincare'));
     });
   }
   doSearch() { this.searchOpen.set(false); this.router.navigate(['/shop/all'], { queryParams: { search: this.q } }); }
@@ -263,7 +274,7 @@ export class HeaderComponent implements OnInit {
     <div class="wrap cols">
       <div>
         <span class="logo-badge"><img src="assets/logo.svg" alt="Elaré"></span>
-        <p style="opacity:.85;max-width:320px">Soft, feminine beauty — makeup & perfumes chosen with love, delivered across Egypt. <app-flower></app-flower></p>
+        <p style="opacity:.85;max-width:320px">Soft, feminine beauty — makeup, perfumes & skincare chosen with love, delivered across Egypt. <app-flower></app-flower></p>
         @if (api.settings().whatsapp) { <a class="fl" [href]="waLink()" target="_blank" rel="noopener">WhatsApp {{api.settings().whatsapp}}</a> }
         <a class="fl" href="https://www.instagram.com/elare.eg" target="_blank" rel="noopener">Instagram &#64;elare.eg</a>
         <a class="fl" href="https://www.tiktok.com/@elare.eg" target="_blank" rel="noopener">TikTok &#64;elare.eg</a>
@@ -272,6 +283,7 @@ export class HeaderComponent implements OnInit {
       <div><h4>Shop</h4>
         <a class="fl" routerLink="/shop/makeup">Makeup</a>
         <a class="fl" routerLink="/shop/perfumes">Perfumes</a>
+        <a class="fl" routerLink="/shop/skincare">Skincare</a>
         <a class="fl" routerLink="/shop/offers">Offers</a>
         <a class="fl" routerLink="/shop/all">Shop all</a>
         <a class="fl" routerLink="/cart">Your bag</a>

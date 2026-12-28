@@ -1,6 +1,6 @@
 /**
  * Seed the Elare database: admin user, settings singleton and ~12 sample
- * products (makeup + perfumes).
+ * products (makeup + perfumes + skincare).
  *
  *   npm run seed
  *
@@ -264,6 +264,47 @@ const products = [
     isAddon: true,
     isFeatured: false,
   },
+  // ------------------------------ SKINCARE -----------------------------
+  {
+    name: 'Gentle Rose Cleanser', brand: 'ELARE', category: 'skincare', subcategory: 'Cleanser',
+    price: 420, oldPrice: 520,
+    description: 'A soft gel cleanser with rose water that melts away the day without stripping your skin.',
+    sizeMl: 150, sizeType: 'full',
+    images: [img('photo-1556228720-195a672e8a03'), img('photo-1571781926291-c477ebfd024b')],
+    shades: [], stock: 26, inStock: true, isOffer: true, isAddon: false, isFeatured: true,
+  },
+  {
+    name: 'Vitamin C Glow Serum', brand: 'ELARE', category: 'skincare', subcategory: 'Serum',
+    price: 780, oldPrice: null,
+    description: 'A brightening vitamin C serum for a fresh, even glow — a few drops, morning and night.',
+    sizeMl: 30, sizeType: 'full',
+    images: [img('photo-1620916566398-39f1143ab7be'), img('photo-1556228720-195a672e8a03')],
+    shades: [], stock: 18, inStock: true, isOffer: false, isAddon: false, isFeatured: true,
+  },
+  {
+    name: 'Cloud Whip Moisturizer', brand: 'ELARE', category: 'skincare', subcategory: 'Moisturizer',
+    price: 560, oldPrice: 690,
+    description: 'A whipped, cloud-light moisturizer that keeps skin soft, calm and comfortably hydrated all day.',
+    sizeMl: 50, sizeType: 'full',
+    images: [img('photo-1570172619644-dfd03ed5d881'), img('photo-1556228578-8c89e6adf883')],
+    shades: [], stock: 22, inStock: true, isOffer: true, isAddon: true, isFeatured: false,
+  },
+  {
+    name: 'Invisible SPF 50 Sunscreen', brand: 'ELARE', category: 'skincare', subcategory: 'Sunscreen',
+    price: 480, oldPrice: null,
+    description: 'Featherlight SPF 50 with no white cast — protection that sits beautifully under makeup.',
+    sizeMl: 50, sizeType: 'full',
+    images: [img('photo-1556228578-8c89e6adf883'), img('photo-1570172619644-dfd03ed5d881')],
+    shades: [], stock: 31, inStock: true, isOffer: false, isAddon: true, isFeatured: true,
+  },
+  {
+    name: 'Rose Petal Sheet Mask', brand: 'ELARE', category: 'skincare', subcategory: 'Mask',
+    price: 150, oldPrice: 200,
+    description: 'A soothing rose sheet mask for an instant drink of hydration — your 15-minute reset.',
+    sizeMl: 25, sizeType: 'mini',
+    images: [img('photo-1571781926291-c477ebfd024b'), img('photo-1596704017254-9b121068fb31')],
+    shades: [], stock: 60, inStock: true, isOffer: true, isAddon: true, isFeatured: false,
+  },
 ];
 
 async function seed() {
@@ -289,7 +330,7 @@ async function seed() {
   // Products (reset catalogue to samples)
   await Product.deleteMany({});
   const inserted = await Product.insertMany(products);
-  console.log(`Seeded ${inserted.length} products (${inserted.filter((p) => p.category === 'makeup').length} makeup, ${inserted.filter((p) => p.category === 'perfumes').length} perfumes)`);
+  console.log(`Seeded ${inserted.length} products (${inserted.filter((p) => p.category === 'makeup').length} makeup, ${inserted.filter((p) => p.category === 'perfumes').length} perfumes, ${inserted.filter((p) => p.category === 'skincare').length} skincare)`);
 
   await mongoose.disconnect();
   console.log('Seed complete.');

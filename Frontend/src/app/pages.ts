@@ -2,13 +2,14 @@ import { Component, Input, OnInit, OnChanges, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Product, Order, egp, MAKEUP_SUBS, PERFUME_SUBS } from './models';
+import { Product, Order, egp, MAKEUP_SUBS, PERFUME_SUBS, SKINCARE_SUBS } from './models';
 import { ApiService, CartService, imgUrl, apiError } from './services';
 import { ProductCardComponent, FlowerComponent, AddonsComponent, FreeBarComponent } from './shared';
 
 const heroImg = 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?q=80&w=1200&auto=format&fit=crop';
 const makeupImg = 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?q=80&w=900&auto=format&fit=crop';
 const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=900&auto=format&fit=crop';
+const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q=80&w=900&auto=format&fit=crop';
 
 @Component({
   selector: 'app-home', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, FlowerComponent],
@@ -40,7 +41,7 @@ const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601
     .hero-badge{position:absolute;top:20px;right:14px;background:var(--brown);color:var(--cream);border-radius:999px;padding:9px 15px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;box-shadow:0 12px 26px rgba(75,56,15,.28)}
     .petal{position:absolute;color:rgba(183,110,121,.34);pointer-events:none;z-index:0}
     @media(max-width:640px){.hero-copy{text-align:center;margin:0 auto}.hero-rule{justify-content:center}.hero-sub{margin:0 auto}.hero-ctas{justify-content:center}.hero-ctas .btn{flex:1 1 150px}.hero-trust{justify-content:center}.hero-visual{max-width:430px}.hero-in{padding-top:32px;padding-bottom:40px}}
-    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:900px;margin:0 auto}@media(min-width:760px){.tiles{gap:18px}}
+    .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1000px;margin:0 auto}@media(min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}}@media(min-width:760px){.tiles{gap:18px}}
     .tile{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/4;display:block}@media(min-width:760px){.tile{aspect-ratio:4/3}}
     .tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.tile:hover img{transform:scale(1.06)}
     .tile .cap{position:absolute;inset:auto 0 0 0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(75,56,15,.72));color:var(--cream);text-align:center}.tile .cap .eyebrow{display:none}@media(min-width:760px){.tile .cap{padding:36px 20px 16px}.tile .cap .eyebrow{display:block}}
@@ -56,7 +57,7 @@ const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601
     <svg class="petal" style="bottom:26px;right:4%" width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/></svg>
     <div class="wrap hero-in">
       <div class="hero-copy fade-up">
-        <span class="hero-pill">Elaré 🌸 Makeup &amp; Perfumes</span>
+        <span class="hero-pill">Elaré 🌸 Makeup, Perfumes &amp; Skincare</span>
         <h1>Soft beauty,<br><em>made to bloom.</em></h1>
         <div class="hero-rule" aria-hidden="true">🌸</div>
         <p class="hero-sub">Pretty, feminine makeup and fragrances — blush, lipstick, foundation and perfumes chosen with love, just for you.</p>
@@ -69,7 +70,7 @@ const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601
       <div class="hero-visual fade-up">
         <div class="hero-img"><img [src]="heroImg" alt="Elaré makeup"></div>
         <div class="hero-badge">New arrivals 🌸</div>
-        <div class="hero-card"><span>Makeup · Perfumes · Offers</span><strong>Pretty things, picked for you</strong></div>
+        <div class="hero-card"><span>Makeup · Perfumes · Skincare · Offers</span><strong>Pretty things, picked for you</strong></div>
       </div>
     </div>
   </section>
@@ -80,6 +81,8 @@ const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601
         <div class="cap"><span class="eyebrow" style="color:var(--pink)">Face · Lips · Eyes · Bundles</span><h3>Makeup</h3><span>Shop now →</span></div></a>
       <a class="tile" routerLink="/shop/perfumes"><img [src]="perfumeImg" alt="Perfumes">
         <div class="cap"><span class="eyebrow" style="color:var(--pink)">Floral · Musk · Oriental</span><h3>Perfumes</h3><span>Shop now →</span></div></a>
+      <a class="tile" routerLink="/shop/skincare"><img [src]="skincareImg" alt="Skincare">
+        <div class="cap"><span class="eyebrow" style="color:var(--pink)">Cleanser · Serum · SPF</span><h3>Skincare</h3><span>Shop now →</span></div></a>
       <a class="tile" routerLink="/shop/offers"><img [src]="heroImg" alt="Offers">
         <div class="cap"><span class="eyebrow" style="color:var(--pink)">Limited time</span><h3>Offers</h3><span>Shop now →</span></div></a>
     </div>
@@ -127,7 +130,7 @@ const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601
 })
 export class HomeComponent implements OnInit {
   featured = signal<Product[]>([]); offers = signal<Product[]>([]); loading = signal(true);
-  email = ''; joined = signal(false); egp = egp; heroImg = heroImg; makeupImg = makeupImg; perfumeImg = perfumeImg;
+  email = ''; joined = signal(false); egp = egp; heroImg = heroImg; makeupImg = makeupImg; perfumeImg = perfumeImg; skincareImg = skincareImg;
   constructor(public api: ApiService) {}
   ngOnInit() {
     this.api.getProducts({ featured: true }).subscribe(l => { this.featured.set(l.slice(0, 8)); this.loading.set(false); });
@@ -165,8 +168,8 @@ export class ShopComponent implements OnInit, OnChanges {
   all = signal<Product[]>([]); shown = signal<Product[]>([]); loading = signal(true);
   sub = signal('All'); brand = signal(''); search = ''; sort = 'featured';
   constructor(private api: ApiService, private route: ActivatedRoute) {}
-  title() { return ({ makeup: 'All Makeup', perfumes: 'All Perfumes', offers: 'Offers', all: 'Shop All' } as any)[this.category] || 'Shop'; }
-  subs() { return ['All', ...(this.category === 'perfumes' ? PERFUME_SUBS : this.category === 'makeup' ? MAKEUP_SUBS : [...MAKEUP_SUBS, ...PERFUME_SUBS])]; }
+  title() { return ({ makeup: 'All Makeup', perfumes: 'All Perfumes', skincare: 'All Skincare', offers: 'Offers', all: 'Shop All' } as any)[this.category] || 'Shop'; }
+  subs() { return ['All', ...(this.category === 'perfumes' ? PERFUME_SUBS : this.category === 'makeup' ? MAKEUP_SUBS : this.category === 'skincare' ? SKINCARE_SUBS : [...MAKEUP_SUBS, ...PERFUME_SUBS, ...SKINCARE_SUBS])]; }
   ngOnInit() { this.route.queryParams.subscribe(qp => { this.search = qp['search'] || ''; this.brand.set(qp['brand'] || ''); this.sub.set(qp['sub'] || 'All'); this.load(); }); }
   ngOnChanges() { this.load(); }
   private load() {
@@ -206,7 +209,7 @@ export class ShopComponent implements OnInit, OnChanges {
     @if (error()) { <div class="empty"><h3>Product not found</h3><a class="btn" routerLink="/shop/all">Shop all</a></div> }
     @else if (!p()) { <p style="padding:60px 0;color:var(--muted)">Loading…</p> }
     @else {
-      <p style="color:var(--muted);font-size:14px;padding-top:26px"><a routerLink="/">Home</a> / <a [routerLink]="['/shop',p()!.category]">{{p()!.category==='makeup'?'Makeup':'Perfumes'}}</a> / {{p()!.name}}</p>
+      <p style="color:var(--muted);font-size:14px;padding-top:26px"><a routerLink="/">Home</a> / <a [routerLink]="['/shop',p()!.category]">{{p()!.category==='makeup'?'Makeup':p()!.category==='skincare'?'Skincare':'Perfumes'}}</a> / {{p()!.name}}</p>
       <div class="layout">
         <div>
           <div class="main-img"><img [src]="img(gallery()[activeImg()])" [alt]="p()!.name" (error)="onErr($event)"></div>

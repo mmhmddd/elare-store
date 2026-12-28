@@ -25,7 +25,7 @@ const productSchema = new mongoose.Schema(
     category: {
       type: String,
       required: [true, 'Category is required'],
-      enum: { values: ['makeup', 'perfumes'], message: 'category must be makeup or perfumes' },
+      enum: { values: ['makeup', 'perfumes', 'skincare'], message: 'category must be makeup, perfumes or skincare' },
       index: true,
     },
     subcategory: { type: String, trim: true, default: '', index: true },

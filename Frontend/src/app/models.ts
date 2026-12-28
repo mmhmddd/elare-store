@@ -1,4 +1,4 @@
-export type Category = 'makeup' | 'perfumes';
+export type Category = 'makeup' | 'perfumes' | 'skincare';
 export interface Shade { name: string; colorHex: string; images: string[]; stock: number; }
 export interface Product {
   _id: string; name: string; brand: string; category: Category; subcategory: string;
@@ -25,4 +25,5 @@ export interface CartItem {
 export const egp = (n: number) => 'EGP ' + Number(n || 0).toLocaleString('en-EG');
 export const MAKEUP_SUBS = ['Face', 'Lips', 'Eyes', 'Bundles'];
 export const PERFUME_SUBS = ['Floral', 'Woody', 'Musk', 'Fresh', 'Oriental'];
+export const SKINCARE_SUBS = ['Cleanser', 'Serum', 'Moisturizer', 'Sunscreen', 'Mask'];
 export const ORDER_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
