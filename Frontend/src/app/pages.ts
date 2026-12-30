@@ -365,11 +365,11 @@ export class CartPageComponent {
     .pay.active{border-color:var(--brown);box-shadow:0 0 0 3px var(--pink),0 18px 38px rgba(75,56,15,.14)}
     .pay input[type=radio]{position:absolute;opacity:0;pointer-events:none}
     .pay-head{display:flex;align-items:center;gap:14px}
-    .pay-logo{flex:none;display:inline-flex;align-items:center;gap:9px;padding:9px 15px 9px 10px;border-radius:14px;color:#fff;font-weight:700;font-size:19px;letter-spacing:.01em;box-shadow:0 10px 22px rgba(0,0,0,.18)}
-    .pay-logo .mark{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:17px;font-weight:800}
-    .pay-logo.instapay{background:linear-gradient(120deg,#3b1d8f,#7b2ff7 55%,#e91e8c)}
-    .pay-logo.vodafone{background:linear-gradient(120deg,#8f0000,#e60000 60%,#ff3b30)}
-    .pay-logo.vodafone .mark{border-radius:50%;background:#fff;color:#e60000;font-size:20px}
+    .pay-logo{flex:none;display:grid;place-items:center;width:158px;height:58px;padding:7px 12px;border-radius:16px;background:#fff;border:1px solid rgba(75,56,15,.10);box-shadow:0 10px 26px rgba(75,56,15,.10),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden}
+    .pay-logo img{width:100%;height:100%;object-fit:contain;display:block}
+    .pay-logo.instapay{background:#4b0082;border-color:#4b0082;padding:10px 13px}
+    .pay-logo.vodafone{padding:5px 10px}
+    @media(max-width:560px){.pay-logo{width:132px;height:52px}.pay-sub{display:none}}
     .pay-sub{color:var(--muted);font-size:13.5px}
     .pay-check{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;transition:.3s;flex:none}
     .pay.active .pay-check{background:var(--brown);border-color:var(--brown);color:var(--cream)}
@@ -378,8 +378,14 @@ export class CartPageComponent {
     .pay-body>div{overflow:hidden;min-height:0}
     .pay-inner{margin-top:16px;border-top:1px dashed var(--line);padding-top:16px;color:#6b5a38;opacity:0;transform:translateY(8px);transition:opacity .4s .08s,transform .4s .08s}
     .pay.active .pay-inner{opacity:1;transform:none}
-    .pay-num{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}
-    .pay-num strong{font-size:22px;letter-spacing:.07em;color:var(--brown)}
+    .pay-num{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;background:linear-gradient(180deg,#fffefa,#fbf7ea);border:1px solid rgba(75,56,15,.14);border-radius:18px;padding:14px 16px;margin:12px 0 4px;box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(75,56,15,.06);transition:border-color .3s,box-shadow .3s,transform .3s cubic-bezier(.2,.8,.25,1)}
+    .pay-num:hover{border-color:rgba(194,67,107,.35);box-shadow:inset 0 1px 0 #fff,0 12px 28px rgba(75,56,15,.10);transform:translateY(-1px)}
+    .pay-num:active{transform:scale(.992)}
+    .pay-num .num-label{display:block;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+    .pay-num strong{font-family:'Manrope','Jost',system-ui,sans-serif;font-size:clamp(20px,5.4vw,25px);font-weight:700;letter-spacing:.14em;font-variant-numeric:tabular-nums;color:var(--brown);white-space:nowrap}
+    .copy-chip{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(75,56,15,.14);background:var(--pink);color:var(--brown);border-radius:999px;padding:9px 14px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:background .3s,color .3s,transform .3s}
+    .copy-chip svg{width:15px;height:15px}
+    .pay-num.copied .copy-chip{background:#2e7d4f;border-color:#2e7d4f;color:#fff;transform:scale(1.03)}
     .pay-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
     .pay-open{display:inline-flex;align-items:center;gap:8px;color:#fff!important;border:0;padding:13px 24px;border-radius:999px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;transition:transform .3s,box-shadow .3s,filter .3s}
     .pay-open:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 14px 28px rgba(0,0,0,.22)}
@@ -424,14 +430,16 @@ export class CartPageComponent {
           <div class="pay" role="radio" tabindex="0" [attr.aria-checked]="method==='instapay'" [class.active]="method==='instapay'" (click)="method='instapay'" (keydown.enter)="method='instapay'">
             <input type="radio" name="method" value="instapay" [(ngModel)]="method">
             <span class="pay-head">
-              <span class="pay-logo instapay"><span class="mark">iP</span>InstaPay</span>
+              <span class="pay-logo instapay"><img src="assets/instapay-logo.svg" alt="InstaPay"></span>
               <span class="pay-sub">Instant transfer<br>from any bank app</span>
               <span class="pay-check">✓</span>
             </span>
             <span class="pay-body"><div><span class="pay-inner" style="display:block">
               <span>Transfer <strong>{{egp(total())}}</strong> to our InstaPay:</span>
-              <span class="pay-num"><strong>{{api.settings().instapayNumber || '—'}}</strong>
-                <button type="button" class="link-u" (click)="copy(api.settings().instapayNumber); $event.preventDefault()">Copy number</button></span>
+              <button type="button" class="pay-num" [class.copied]="copied()==='instapay'" (click)="copy(api.settings().instapayNumber,'instapay'); $event.stopPropagation()" aria-label="Copy InstaPay number">
+                <span><span class="num-label">InstaPay number · tap to copy</span><strong>{{api.settings().instapayNumber || '—'}}</strong></span>
+                <span class="copy-chip">@if (copied()==='instapay') { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Copied } @else { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy }</span>
+              </button>
               <span class="pay-actions">
                 @if (instapayHref()) { <a class="pay-open instapay" [href]="instapayHref()" target="_blank" rel="noopener" (click)="$event.stopPropagation()">Open InstaPay ↗</a> }
                 <button type="button" class="btn ghost small" (click)="copy(amountText()); $event.preventDefault()">Copy amount {{egp(total())}}</button>
@@ -443,14 +451,16 @@ export class CartPageComponent {
           <div class="pay" role="radio" tabindex="0" [attr.aria-checked]="method==='vodafone_cash'" [class.active]="method==='vodafone_cash'" (click)="method='vodafone_cash'" (keydown.enter)="method='vodafone_cash'">
             <input type="radio" name="method" value="vodafone_cash" [(ngModel)]="method">
             <span class="pay-head">
-              <span class="pay-logo vodafone"><span class="mark">◉</span>Vodafone Cash</span>
+              <span class="pay-logo vodafone"><img src="assets/vodafone-cash-logo.svg" alt="Vodafone Cash"></span>
               <span class="pay-sub">Mobile wallet<br>transfer</span>
               <span class="pay-check">✓</span>
             </span>
             <span class="pay-body"><div><span class="pay-inner" style="display:block">
               <span>Transfer <strong>{{egp(total())}}</strong> to our Vodafone Cash wallet:</span>
-              <span class="pay-num"><strong>{{api.settings().vodafoneNumber || '—'}}</strong>
-                <button type="button" class="link-u" (click)="copy(api.settings().vodafoneNumber); $event.preventDefault()">Copy number</button></span>
+              <button type="button" class="pay-num" [class.copied]="copied()==='vodafone'" (click)="copy(api.settings().vodafoneNumber,'vodafone'); $event.stopPropagation()" aria-label="Copy Wallet number">
+                <span><span class="num-label">Wallet number · tap to copy</span><strong>{{api.settings().vodafoneNumber || '—'}}</strong></span>
+                <span class="copy-chip">@if (copied()==='vodafone') { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Copied } @else { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy }</span>
+              </button>
               <span class="pay-actions">
                 @if (vodafoneHref()) { <a class="pay-open vodafone" [href]="vodafoneHref()" (click)="$event.stopPropagation()">Pay with Vodafone Cash ↗</a> }
                 <button type="button" class="btn ghost small" (click)="copy(amountText()); $event.preventDefault()">Copy amount {{egp(total())}}</button>
@@ -493,13 +503,18 @@ export class CheckoutComponent {
   c = { name: '', phone: '', email: '', address: '', city: '', notes: '' };
   method = 'instapay'; shotFile: File | null = null;
   shotPreview = signal(''); submitted = signal(false); busy = signal(false);
-  error = signal(''); placed = signal<Order | null>(null); demo = signal(false);
+  error = signal(''); placed = signal<Order | null>(null); demo = signal(false); copied = signal('');
   egp = egp; img = imgUrl;
   constructor(public api: ApiService, public cart: CartService) {}
   shipping() { const s = this.api.settings(); return this.cart.subtotal() >= s.freeDeliveryThreshold ? 0 : s.shippingFee; }
   total() { return this.cart.subtotal() + this.shipping(); }
   payLabel(m: string) { return m === 'vodafone_cash' ? 'Vodafone Cash' : 'InstaPay'; }
-  copy(t: string) { navigator.clipboard?.writeText(t || ''); this.cart.showToast('Copied ♡'); }
+  copy(t: string, key = '') {
+    const value = (t || '').replace(/\s+/g, '');
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value).catch(() => {});
+    if (key) { this.copied.set(key); setTimeout(() => { if (this.copied() === key) this.copied.set(''); }, 2200); }
+    this.cart.showToast('Copied ♡');
+  }
   amountText() { return String(Math.round(this.total())); }
   instapayHref() { const l = (this.api.settings().instapayLink || '').trim(); return /^https:\/\//i.test(l) ? l : ''; }
   vodafoneHref() {
