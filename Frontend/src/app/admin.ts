@@ -219,6 +219,8 @@ const blankProduct = (): any => ({ name: '', brand: 'ELARE', category: 'makeup',
         <div class="form-grid">
           <div class="field"><label class="lbl">InstaPay number</label><input class="input" name="instapayNumber" [(ngModel)]="settings.instapayNumber"></div>
           <div class="field"><label class="lbl">Vodafone Cash number</label><input class="input" name="vodafoneNumber" [(ngModel)]="settings.vodafoneNumber"></div>
+          <div class="field"><label class="lbl">InstaPay payment link (ipn.eg)</label><input class="input" name="instapayLink" [(ngModel)]="settings.instapayLink" placeholder="https://ipn.eg/S/name/instapay/xxxxxx"></div>
+          <div class="field"><label class="lbl">Vodafone Cash link (optional)</label><input class="input" name="vodafoneLink" [(ngModel)]="settings.vodafoneLink" placeholder="Leave empty to use the *9*7*number*amount# dial code"></div>
           <div class="field"><label class="lbl">InstaPay QR (image URL)</label><input class="input" name="instapayQr" [(ngModel)]="settings.instapayQr">
             <label class="btn pink small" style="cursor:pointer;margin-top:8px">Upload QR<input type="file" accept="image/*" hidden (change)="uploadQr($event,'instapayQr')"></label>
             @if (settings.instapayQr) { <img [src]="img(settings.instapayQr)" alt="InstaPay QR" style="width:130px;display:block;margin-top:10px;border-radius:10px"> }</div>
@@ -243,7 +245,7 @@ export class AdminComponent implements OnInit {
   error = signal(''); notice = signal(''); editing = signal(false);
   selected = signal<Order | null>(null); statusDraft = 'pending';
   form: any = blankProduct(); imageUrl = '';
-  settings: Settings = { instapayNumber: '', instapayQr: '', vodafoneNumber: '', vodafoneQr: '',
+  settings: Settings = { instapayNumber: '', instapayQr: '', instapayLink: '', vodafoneNumber: '', vodafoneQr: '', vodafoneLink: '',
     shippingFee: 70, freeDeliveryThreshold: 3000, whatsapp: '', instagram: '@elare.eg' };
   egp = egp; img = imgUrl; statuses = ORDER_STATUSES;
   constructor(private api: ApiService, private auth: AuthService, private router: Router) {}

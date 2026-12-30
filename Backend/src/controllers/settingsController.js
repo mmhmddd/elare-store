@@ -2,7 +2,7 @@ const Settings = require('../models/Settings');
 const asyncHandler = require('../utils/asyncHandler');
 
 const SETTINGS_FIELDS = [
-  'instapayNumber', 'instapayQr', 'vodafoneNumber', 'vodafoneQr',
+  'instapayNumber', 'instapayQr', 'instapayLink', 'vodafoneNumber', 'vodafoneQr', 'vodafoneLink',
   'shippingFee', 'freeDeliveryThreshold', 'whatsapp', 'instagram',
 ];
 

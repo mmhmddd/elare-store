@@ -360,8 +360,32 @@ export class CartPageComponent {
   selector: 'app-checkout', standalone: true, imports: [CommonModule, RouterLink, FormsModule],
   styles: [`.layout{display:grid;grid-template-columns:1fr;gap:36px;padding:36px 0 70px}
     @media(min-width:920px){.layout{grid-template-columns:1.25fr .85fr}}
-    .pay{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--white);cursor:pointer;display:block}
-    .pay.active{border-color:var(--brown);box-shadow:0 0 0 2px var(--pink)}
+    .pay{position:relative;border:1.5px solid var(--line);border-radius:20px;padding:18px;background:linear-gradient(180deg,#fffefa,#fffaf0);cursor:pointer;display:block;overflow:hidden;transition:border-color .35s,box-shadow .35s,transform .35s cubic-bezier(.2,.8,.25,1)}
+    .pay:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(75,56,15,.12)}
+    .pay.active{border-color:var(--brown);box-shadow:0 0 0 3px var(--pink),0 18px 38px rgba(75,56,15,.14)}
+    .pay input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+    .pay-head{display:flex;align-items:center;gap:14px}
+    .pay-logo{flex:none;display:inline-flex;align-items:center;gap:9px;padding:9px 15px 9px 10px;border-radius:14px;color:#fff;font-weight:700;font-size:19px;letter-spacing:.01em;box-shadow:0 10px 22px rgba(0,0,0,.18)}
+    .pay-logo .mark{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:17px;font-weight:800}
+    .pay-logo.instapay{background:linear-gradient(120deg,#3b1d8f,#7b2ff7 55%,#e91e8c)}
+    .pay-logo.vodafone{background:linear-gradient(120deg,#8f0000,#e60000 60%,#ff3b30)}
+    .pay-logo.vodafone .mark{border-radius:50%;background:#fff;color:#e60000;font-size:20px}
+    .pay-sub{color:var(--muted);font-size:13.5px}
+    .pay-check{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;transition:.3s;flex:none}
+    .pay.active .pay-check{background:var(--brown);border-color:var(--brown);color:var(--cream)}
+    .pay-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.25,1)}
+    .pay.active .pay-body{grid-template-rows:1fr}
+    .pay-body>div{overflow:hidden;min-height:0}
+    .pay-inner{margin-top:16px;border-top:1px dashed var(--line);padding-top:16px;color:#6b5a38;opacity:0;transform:translateY(8px);transition:opacity .4s .08s,transform .4s .08s}
+    .pay.active .pay-inner{opacity:1;transform:none}
+    .pay-num{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}
+    .pay-num strong{font-size:22px;letter-spacing:.07em;color:var(--brown)}
+    .pay-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .pay-open{display:inline-flex;align-items:center;gap:8px;color:#fff!important;border:0;padding:13px 24px;border-radius:999px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;transition:transform .3s,box-shadow .3s,filter .3s}
+    .pay-open:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 14px 28px rgba(0,0,0,.22)}
+    .pay-open.instapay{background:linear-gradient(120deg,#3b1d8f,#7b2ff7 55%,#e91e8c)}
+    .pay-open.vodafone{background:linear-gradient(120deg,#8f0000,#e60000 60%,#ff3b30)}
+    .pay-qr{width:190px;border-radius:14px;border:1px solid var(--line);margin-top:14px;box-shadow:0 12px 26px rgba(75,56,15,.12)}
     .summary{background:var(--white);border:1px solid #eee5cf;border-radius:20px;padding:24px;height:fit-content}`],
   template: `
   <section class="wrap">
@@ -396,25 +420,45 @@ export class CartPageComponent {
         </div>
 
         <h3 style="font-size:24px;margin:26px 0 16px">Payment</h3>
-        <div style="display:grid;gap:12px">
-          <label class="pay" [class.active]="method==='instapay'">
-            <input type="radio" name="method" value="instapay" [(ngModel)]="method"> <strong>InstaPay</strong>
-            @if (method==='instapay') { <div style="margin-top:12px;color:#6b5a38">
-              <p style="margin:0">Transfer <strong>{{egp(total())}}</strong> to InstaPay number:</p>
-              <p style="font-size:20px;letter-spacing:.06em;margin:6px 0"><strong>{{api.settings().instapayNumber || '—'}}</strong>
-                <button type="button" class="link-u" (click)="copy(api.settings().instapayNumber)">Copy</button></p>
-              @if (api.settings().instapayQr) { <img [src]="img(api.settings().instapayQr)" alt="InstaPay QR" style="width:190px;border-radius:12px;border:1px solid var(--line)"> }
-            </div> }
-          </label>
-          <label class="pay" [class.active]="method==='vodafone_cash'">
-            <input type="radio" name="method" value="vodafone_cash" [(ngModel)]="method"> <strong>Vodafone Cash</strong>
-            @if (method==='vodafone_cash') { <div style="margin-top:12px;color:#6b5a38">
-              <p style="margin:0">Transfer <strong>{{egp(total())}}</strong> to Vodafone Cash number:</p>
-              <p style="font-size:20px;letter-spacing:.06em;margin:6px 0"><strong>{{api.settings().vodafoneNumber || '—'}}</strong>
-                <button type="button" class="link-u" (click)="copy(api.settings().vodafoneNumber)">Copy</button></p>
-              @if (api.settings().vodafoneQr) { <img [src]="img(api.settings().vodafoneQr)" alt="Vodafone Cash QR" style="width:190px;border-radius:12px;border:1px solid var(--line)"> }
-            </div> }
-          </label>
+        <div style="display:grid;gap:14px">
+          <div class="pay" role="radio" tabindex="0" [attr.aria-checked]="method==='instapay'" [class.active]="method==='instapay'" (click)="method='instapay'" (keydown.enter)="method='instapay'">
+            <input type="radio" name="method" value="instapay" [(ngModel)]="method">
+            <span class="pay-head">
+              <span class="pay-logo instapay"><span class="mark">iP</span>InstaPay</span>
+              <span class="pay-sub">Instant transfer<br>from any bank app</span>
+              <span class="pay-check">✓</span>
+            </span>
+            <span class="pay-body"><div><span class="pay-inner" style="display:block">
+              <span>Transfer <strong>{{egp(total())}}</strong> to our InstaPay:</span>
+              <span class="pay-num"><strong>{{api.settings().instapayNumber || '—'}}</strong>
+                <button type="button" class="link-u" (click)="copy(api.settings().instapayNumber); $event.preventDefault()">Copy number</button></span>
+              <span class="pay-actions">
+                @if (instapayHref()) { <a class="pay-open instapay" [href]="instapayHref()" target="_blank" rel="noopener" (click)="$event.stopPropagation()">Open InstaPay ↗</a> }
+                <button type="button" class="btn ghost small" (click)="copy(amountText()); $event.preventDefault()">Copy amount {{egp(total())}}</button>
+              </span>
+              @if (!instapayHref()) { <span style="display:block;margin-top:10px;font-size:13.5px;color:var(--muted)">Open the InstaPay app, send to the number above, then upload your screenshot below.</span> }
+              @if (api.settings().instapayQr) { <img class="pay-qr" [src]="img(api.settings().instapayQr)" alt="InstaPay QR"> }
+            </span></div></span>
+          </div>
+          <div class="pay" role="radio" tabindex="0" [attr.aria-checked]="method==='vodafone_cash'" [class.active]="method==='vodafone_cash'" (click)="method='vodafone_cash'" (keydown.enter)="method='vodafone_cash'">
+            <input type="radio" name="method" value="vodafone_cash" [(ngModel)]="method">
+            <span class="pay-head">
+              <span class="pay-logo vodafone"><span class="mark">◉</span>Vodafone Cash</span>
+              <span class="pay-sub">Mobile wallet<br>transfer</span>
+              <span class="pay-check">✓</span>
+            </span>
+            <span class="pay-body"><div><span class="pay-inner" style="display:block">
+              <span>Transfer <strong>{{egp(total())}}</strong> to our Vodafone Cash wallet:</span>
+              <span class="pay-num"><strong>{{api.settings().vodafoneNumber || '—'}}</strong>
+                <button type="button" class="link-u" (click)="copy(api.settings().vodafoneNumber); $event.preventDefault()">Copy number</button></span>
+              <span class="pay-actions">
+                @if (vodafoneHref()) { <a class="pay-open vodafone" [href]="vodafoneHref()" (click)="$event.stopPropagation()">Pay with Vodafone Cash ↗</a> }
+                <button type="button" class="btn ghost small" (click)="copy(amountText()); $event.preventDefault()">Copy amount {{egp(total())}}</button>
+              </span>
+              <span style="display:block;margin-top:10px;font-size:13.5px;color:var(--muted)">The button dials the transfer code with our number and your total filled in — just confirm with your wallet PIN, then upload your screenshot below.</span>
+              @if (api.settings().vodafoneQr) { <img class="pay-qr" [src]="img(api.settings().vodafoneQr)" alt="Vodafone Cash QR"> }
+            </span></div></span>
+          </div>
         </div>
         <div class="field" style="margin-top:18px">
           <label class="lbl">Payment screenshot *</label>
@@ -455,7 +499,15 @@ export class CheckoutComponent {
   shipping() { const s = this.api.settings(); return this.cart.subtotal() >= s.freeDeliveryThreshold ? 0 : s.shippingFee; }
   total() { return this.cart.subtotal() + this.shipping(); }
   payLabel(m: string) { return m === 'vodafone_cash' ? 'Vodafone Cash' : 'InstaPay'; }
-  copy(t: string) { navigator.clipboard?.writeText(t || ''); this.cart.showToast('Number copied ♡'); }
+  copy(t: string) { navigator.clipboard?.writeText(t || ''); this.cart.showToast('Copied ♡'); }
+  amountText() { return String(Math.round(this.total())); }
+  instapayHref() { const l = (this.api.settings().instapayLink || '').trim(); return /^https:\/\//i.test(l) ? l : ''; }
+  vodafoneHref() {
+    const s = this.api.settings(); const l = (s.vodafoneLink || '').trim();
+    if (/^https:\/\//i.test(l)) return l;
+    const num = (s.vodafoneNumber || '').replace(/[^0-9]/g, '');
+    return num ? `tel:*9*7*${num}*${Math.round(this.total())}%23` : '';
+  }
   onFile(e: Event) {
     const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
     this.shotFile = f;

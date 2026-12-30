@@ -97,3 +97,30 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--white)}
 .product-card .add-cart{padding:12px 16px;font-size:11px;box-shadow:0 10px 22px rgba(75,56,15,.18)}
 .product-card .add-cart:hover:not(:disabled){background:var(--rose);border-color:var(--rose);transform:translateY(-1px)}
 @media(max-width:640px){.grid{gap:14px}.product-card{border-radius:20px}.product-card .ph{margin:7px 7px 0;border-radius:14px}.product-card .body{padding:12px 13px 14px}.product-card .name{font-size:16px;min-height:39px}.product-card .price{font-size:16px}.product-card .wish{top:14px;right:14px;width:36px;height:36px}.product-card .add-cart{padding:11px 8px;letter-spacing:.1em}}
+
+/* Soft & smooth site-wide motion */
+:root{--ease:cubic-bezier(.22,.8,.24,1)}
+::view-transition-old(root){animation:pageOut .28s var(--ease) both}
+::view-transition-new(root){animation:pageIn .45s var(--ease) both}
+@keyframes pageOut{to{opacity:0;transform:translateY(-10px) scale(.995)}}
+@keyframes pageIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+main>*:not(router-outlet){animation:pageIn .55s var(--ease) both}
+a,button,.chip,.icon-btn,.link-u,.acc-arrow,.wish,.toggle,.shade,.qty button{transition:color .3s var(--ease),background-color .3s var(--ease),border-color .3s var(--ease),box-shadow .35s var(--ease),transform .35s var(--ease),opacity .3s var(--ease)}
+a:active,button:active{transform:scale(.97)}
+.btn{transition:background-color .35s var(--ease),color .35s var(--ease),border-color .35s var(--ease),transform .35s var(--ease),box-shadow .35s var(--ease)}
+.btn:hover{box-shadow:0 14px 30px rgba(75,56,15,.2)}
+img{transition:opacity .5s var(--ease),transform .7s var(--ease),filter .5s var(--ease)}
+.input,select.input,textarea.input{transition:border-color .3s var(--ease),box-shadow .35s var(--ease),background-color .3s var(--ease)}
+.card,.product-card{transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .35s var(--ease)}
+.chip{border-radius:999px}.chip:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(75,56,15,.14)}
+.chips{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.drawer{animation:slideIn .45s var(--ease)}
+.scrim{animation:scrimIn .4s var(--ease)}
+@keyframes scrimIn{from{opacity:0}to{opacity:1}}
+.toast{animation:pop .45s var(--ease)}
+.progress i{transition:width .7s var(--ease)}
+.fade-up{animation:fadeUp .8s var(--ease) both}
+.grid>*{animation:pageIn .6s var(--ease) both}
+.grid>*:nth-child(2){animation-delay:.05s}.grid>*:nth-child(3){animation-delay:.1s}.grid>*:nth-child(4){animation-delay:.15s}
+.grid>*:nth-child(5){animation-delay:.2s}.grid>*:nth-child(6){animation-delay:.25s}.grid>*:nth-child(7){animation-delay:.3s}.grid>*:nth-child(8){animation-delay:.35s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}::view-transition-old(root),::view-transition-new(root){animation:none}}

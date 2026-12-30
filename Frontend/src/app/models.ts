@@ -8,7 +8,7 @@ export interface Product {
   isOffer: boolean; isAddon: boolean; isFeatured: boolean; createdAt?: string;
 }
 export interface Settings {
-  instapayNumber: string; instapayQr: string; vodafoneNumber: string; vodafoneQr: string;
+  instapayNumber: string; instapayQr: string; instapayLink?: string; vodafoneNumber: string; vodafoneQr: string; vodafoneLink?: string;
   shippingFee: number; freeDeliveryThreshold: number; whatsapp: string; instagram: string;
 }
 export interface OrderItem { productId?: string; name: string; brand: string; shadeName?: string; price: number; qty: number; image: string; }

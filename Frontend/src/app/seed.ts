@@ -1,7 +1,7 @@
 import { Product, Settings } from './models';
 const u = (id: string) => `https://images.unsplash.com/${id}?q=80&w=900&auto=format&fit=crop`;
 export const SEED_SETTINGS: Settings = {
-  instapayNumber: '0100 000 0000', instapayQr: '', vodafoneNumber: '0100 000 0000', vodafoneQr: '',
+  instapayNumber: '0100 000 0000', instapayQr: '', instapayLink: '', vodafoneNumber: '0100 000 0000', vodafoneQr: '', vodafoneLink: '',
   shippingFee: 60, freeDeliveryThreshold: 1500, whatsapp: '', instagram: '@elare.eg',
 };
 export const SEED_PRODUCTS: Product[] = [
