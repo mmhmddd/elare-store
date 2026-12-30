@@ -13,9 +13,10 @@ export class FlowerComponent {}
 @Component({
   selector: 'app-product-card', standalone: true, imports: [CommonModule, RouterLink],
   template: `
-  <article class="card" style="position:relative">
+  <article class="card product-card">
     <a class="ph" [routerLink]="['/product', p._id]">
-      @if (p.isOffer && p.inStock) { <span class="badge">Offer</span> }
+      @if (discount()) { <span class="badge discount">−{{discount()}}%</span> }
+      @if (p.isOffer && p.inStock && !discount()) { <span class="badge">Offer</span> }
       @if (p.isFeatured && !p.isOffer && p.inStock) { <span class="badge new">New</span> }
       @if (!p.inStock || p.stock<=0) { <span class="badge out">Out of stock</span> }
       <img [src]="img(p.images[0])" [alt]="p.name" loading="lazy" (error)="onErr($event)">
@@ -27,10 +28,12 @@ export class FlowerComponent {}
     <div class="body">
       <span class="brand">{{p.brand}} · {{p.subcategory}}</span>
       <a class="name" [routerLink]="['/product', p._id]">{{p.name}}</a>
-      <span class="size-line" style="color:var(--muted);font-size:13px">@if (p.sizeMl) {{{p.sizeType==='mini'?'Mini':'Full size'}} · {{p.sizeMl}} ml}</span>
+      <span class="size-line">@if (p.sizeMl) {{{p.sizeType==='mini'?'Mini':'Full size'}} · {{p.sizeMl}} ml}</span>
+      @if (p.shades.length) { <span class="shade-dots" aria-label="Available shades">@for (sh of p.shades.slice(0,5); track sh.name) { <i [style.background]="sh.colorHex || '#e8b4bc'" [title]="sh.name"></i> }@if (p.shades.length>5) { <em>+{{p.shades.length-5}}</em> }</span> }
+      @if (p.inStock && p.stock>0 && p.stock<=3) { <span class="low-stock">Only {{p.stock}} left</span> }
       <div class="price-row"><span class="price">{{egp(p.price)}}</span>@if(p.oldPrice){<span class="old">{{egp(p.oldPrice)}}</span>}</div>
       <div class="quick">
-        <button class="btn small block" [disabled]="!p.inStock || p.stock<=0" (click)="quickAdd()" style="display:flex;align-items:center;justify-content:center;gap:8px">
+        <button class="btn small block add-cart" [disabled]="!p.inStock || p.stock<=0" (click)="quickAdd()" style="display:flex;align-items:center;justify-content:center;gap:8px">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>
           {{(!p.inStock || p.stock<=0) ? 'Out of stock' : (p.shades.length ? 'Choose shade' : 'Add to cart')}}
         </button>
@@ -52,6 +55,7 @@ export class ProductCardComponent implements OnInit {
   }
   constructor(private cart: CartService, private router: Router) {}
   onErr(e: Event) { (e.target as HTMLImageElement).src = 'assets/logo.svg'; }
+  discount() { return this.p.oldPrice && this.p.oldPrice>this.p.price ? Math.round((1-this.p.price/this.p.oldPrice)*100) : 0; }
   quickAdd() { if (this.p.shades.length) this.router.navigate(['/product', this.p._id]); else this.cart.add(this.p); }
 }
 
@@ -87,7 +91,7 @@ export class FreeBarComponent {
             <div class="brand">{{p.brand}}</div>
             <div class="serif" style="font-size:15px">{{p.name}}</div>
             <div class="price" style="font-size:14px">{{egp(p.price)}}@if(p.oldPrice){<span class="old">{{egp(p.oldPrice)}}</span>}</div>
-            <button class="btn small block" style="margin-top:8px" [disabled]="!p.inStock||p.stock<=0" (click)="add(p)">Add +</button>
+            <button class="btn small block add-cart" style="margin-top:8px" [disabled]="!p.inStock||p.stock<=0" (click)="add(p)">Add +</button>
           </div>
         </div>
       }
@@ -170,7 +174,7 @@ export class CartDrawerComponent {
     .dropdown h5{margin:4px 0 8px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-weight:500}
     .dropdown a{display:block;padding:6px 0;font-size:14px;letter-spacing:.06em;text-transform:none;border:0;color:var(--brown)}
     .dropdown a:hover{color:var(--rose)}
-    .mobile-sub{padding:2px 0 10px 14px}.mobile-sub a{font-size:13px;letter-spacing:.14em;padding:8px 0;border:0;color:#6b5a38}
+    .acc{border-bottom:1px solid #eee5cf}.acc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.acc-head>a{flex:1;border-bottom:0!important}.acc-arrow{width:44px;height:44px;flex:none;border:0;background:transparent;color:var(--brown);font-size:20px;display:grid;place-items:center;transition:transform .3s;border-radius:50%}.acc-arrow:hover{background:var(--pink)}.acc.open .acc-arrow{transform:rotate(180deg)}.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.25,1)}.acc.open .acc-body{grid-template-rows:1fr}.acc-inner{overflow:hidden;min-height:0}.mobile-sub{padding:2px 0 12px 14px}.mobile-sub h6{margin:10px 0 2px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--rose);font-weight:600}.mobile-sub a{font-size:13px;letter-spacing:.14em;padding:8px 0;border:0;color:#6b5a38}
     nav.main a{letter-spacing:.3em;text-transform:uppercase;font-size:13px;font-weight:500;color:var(--brown);padding-bottom:4px;border-bottom:2px solid transparent;transition:.2s}
     nav.main a:hover{color:var(--rose)} nav.main a.active{border-color:var(--brown)}
     .icons{display:flex;justify-content:flex-end;gap:10px}
@@ -199,24 +203,45 @@ export class CartDrawerComponent {
       }
     </div>
   </header>
-      @if (menuOpen()) { <div class="scrim-menu" (click)="menuOpen.set(false)"></div> }
+      @if (menuOpen()) { <div class="scrim-menu" (click)="closeMenu()"></div> }
       <nav id="category-menu" class="mobile-menu" [class.open]="menuOpen()" [attr.aria-hidden]="!menuOpen()" aria-label="Categories">
-        <div style="display:flex;justify-content:space-between;align-items:center"><img src="assets/logo.svg" alt="Elaré" style="height:52px"><button class="icon-btn" (click)="menuOpen.set(false)" aria-label="Close menu">✕</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><img src="assets/logo.svg" alt="Elaré" style="height:52px"><button class="icon-btn" (click)="closeMenu()" aria-label="Close menu">✕</button></div>
         <h4>Shop by category</h4>
-        <a routerLink="/shop/makeup" (click)="menuOpen.set(false)">Makeup</a>
-        <div class="mobile-sub">@for (s of makeupSubs; track s) { <a routerLink="/shop/makeup" [queryParams]="{sub:s}" (click)="menuOpen.set(false)">{{s}}</a> }</div>
-        <a routerLink="/shop/perfumes" (click)="menuOpen.set(false)">Perfumes</a>
-        <div class="mobile-sub">@for (b of perfumeBrands(); track b) { <a routerLink="/shop/perfumes" [queryParams]="{brand:b}" (click)="menuOpen.set(false)">{{b}}</a> }</div>
-        <a routerLink="/shop/skincare" (click)="menuOpen.set(false)">Skincare</a>
-        <div class="mobile-sub">@for (s of skincareSubs; track s) { <a routerLink="/shop/skincare" [queryParams]="{sub:s}" (click)="menuOpen.set(false)">{{s}}</a> }</div>
-        <a routerLink="/shop/offers" (click)="menuOpen.set(false)">Offers</a>
-        <a routerLink="/pre-order" (click)="menuOpen.set(false)">Pre-Order</a>
-        <a routerLink="/cart" (click)="menuOpen.set(false)">Your bag ({{cart.count()}})</a>
+        <div class="acc" [class.open]="expanded()==='makeup'">
+          <div class="acc-head"><a routerLink="/shop/makeup" (click)="closeMenu()">Makeup</a>
+          <button type="button" class="acc-arrow" (click)="toggleAcc('makeup')" [attr.aria-expanded]="expanded()==='makeup'" aria-label="Expand Makeup">⌄</button></div>
+          <div class="acc-body"><div class="acc-inner"><div class="mobile-sub">
+            <h6>Shop by use</h6>
+            @for (s of makeupSubs; track s) { <a routerLink="/shop/makeup" [queryParams]="{sub:s}" (click)="closeMenu()">{{s}}</a> }
+            @if (makeupBrands().length) { <h6>Brands</h6>@for (b of makeupBrands(); track b) { <a routerLink="/shop/makeup" [queryParams]="{brand:b}" (click)="closeMenu()">{{b}}</a> } }
+          </div></div></div>
+        </div>
+        <div class="acc" [class.open]="expanded()==='perfumes'">
+          <div class="acc-head"><a routerLink="/shop/perfumes" (click)="closeMenu()">Perfumes</a>
+          <button type="button" class="acc-arrow" (click)="toggleAcc('perfumes')" [attr.aria-expanded]="expanded()==='perfumes'" aria-label="Expand Perfumes">⌄</button></div>
+          <div class="acc-body"><div class="acc-inner"><div class="mobile-sub">
+            @if (perfumeBrands().length) { <h6>Brands</h6>@for (b of perfumeBrands(); track b) { <a routerLink="/shop/perfumes" [queryParams]="{brand:b}" (click)="closeMenu()">{{b}}</a> } }
+            <h6>Fragrance</h6>
+            @for (s of perfumeSubs; track s) { <a routerLink="/shop/perfumes" [queryParams]="{sub:s}" (click)="closeMenu()">{{s}}</a> }
+          </div></div></div>
+        </div>
+        <div class="acc" [class.open]="expanded()==='skincare'">
+          <div class="acc-head"><a routerLink="/shop/skincare" (click)="closeMenu()">Skincare</a>
+          <button type="button" class="acc-arrow" (click)="toggleAcc('skincare')" [attr.aria-expanded]="expanded()==='skincare'" aria-label="Expand Skincare">⌄</button></div>
+          <div class="acc-body"><div class="acc-inner"><div class="mobile-sub">
+            <h6>Shop by use</h6>
+            @for (s of skincareSubs; track s) { <a routerLink="/shop/skincare" [queryParams]="{sub:s}" (click)="closeMenu()">{{s}}</a> }
+            @if (skincareBrands().length) { <h6>Brands</h6>@for (b of skincareBrands(); track b) { <a routerLink="/shop/skincare" [queryParams]="{brand:b}" (click)="closeMenu()">{{b}}</a> } }
+          </div></div></div>
+        </div>
+        <a routerLink="/shop/offers" (click)="closeMenu()">Offers</a>
+        <a routerLink="/pre-order" (click)="closeMenu()">Pre-Order</a>
+        <a routerLink="/cart" (click)="closeMenu()">Your bag ({{cart.count()}})</a>
       </nav>
 `,
 })
 export class HeaderComponent implements OnInit {
-  menuOpen = signal(false); searchOpen = signal(false); q = '';
+  menuOpen = signal(false); expanded = signal<string|null>(null); searchOpen = signal(false); q = '';
   makeupSubs = MAKEUP_SUBS; perfumeSubs = PERFUME_SUBS; skincareSubs = SKINCARE_SUBS;
   makeupBrands = signal<string[]>([]); perfumeBrands = signal<string[]>([]); skincareBrands = signal<string[]>([]);
   constructor(public cart: CartService, private router: Router, private api: ApiService) {}
@@ -226,7 +251,9 @@ export class HeaderComponent implements OnInit {
       this.makeupBrands.set(brands('makeup')); this.perfumeBrands.set(brands('perfumes')); this.skincareBrands.set(brands('skincare'));
     });
   }
-  toggleMenu(){ this.menuOpen.update(v=>!v); }
+  toggleMenu(){ this.menuOpen.update(v=>!v); if(!this.menuOpen()) this.expanded.set(null); }
+  toggleAcc(k:string){ this.expanded.update(v=>v===k?null:k); }
+  closeMenu(){ this.menuOpen.set(false); this.expanded.set(null); }
   doSearch() { this.searchOpen.set(false); this.router.navigate(['/shop/all'], { queryParams: { search: this.q } }); }
 }
 
