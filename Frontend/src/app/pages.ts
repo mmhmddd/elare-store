@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, signal } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, OnDestroy, AfterViewInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -44,15 +44,13 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
     .tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.tile:hover img{transform:scale(1.06)}
     .tile .cap{position:absolute;inset:auto 0 0 0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(75,56,15,.72));color:var(--cream);text-align:center}.tile .cap .eyebrow{display:none}@media(min-width:760px){.tile .cap{padding:36px 20px 16px}.tile .cap .eyebrow{display:block}}
     .tile .cap h3{color:var(--cream);font-size:18px;margin:2px 0}@media(min-width:760px){.tile .cap h3{font-size:26px}}
-    .ring-wrap{overflow:hidden;padding:10px 0 26px;perspective:1200px}
-    .ring{position:relative;width:190px;height:250px;margin:26px auto 8px;transform-style:preserve-3d;animation:ringSpin 26s linear infinite}
-    .ring-wrap:hover .ring{animation-play-state:paused}
+    .ring-wrap{overflow:hidden;padding:10px 0 26px;perspective:1200px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.ring-wrap.dragging{cursor:grabbing}.ring-wrap img{-webkit-user-drag:none;pointer-events:none}
+    .ring{position:relative;width:190px;height:250px;margin:26px auto 8px;transform-style:preserve-3d;will-change:transform}
     .ring a{position:absolute;inset:0;border-radius:20px;overflow:hidden;box-shadow:0 24px 44px rgba(75,56,15,.28);backface-visibility:hidden;background:var(--pink)}
     .ring img{width:100%;height:100%;object-fit:cover;display:block}
     .ring .brand-chip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(246,244,233,.94);border-radius:999px;padding:5px 14px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--brown);white-space:nowrap}
-    @keyframes ringSpin{from{transform:rotateY(0)}to{transform:rotateY(-360deg)}}
     @media(max-width:600px){.ring{width:150px;height:205px}}
-    @media(prefers-reduced-motion:reduce){.ring{animation:none}}
+    @media(prefers-reduced-motion:reduce){.ring{transition:none}}
     .story{background:linear-gradient(120deg,var(--pink),var(--cream2));border-radius:28px;padding:48px 30px;text-align:center}
     .perks{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;text-align:center}
     @media(min-width:860px){.perks{grid-template-columns:repeat(4,1fr)}}
@@ -99,10 +97,10 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
 
   <section class="section wrap" style="padding-bottom:10px">
     <div class="section-head"><span class="eyebrow">Original, chosen with love</span><h2>Shop the favourites</h2>
-    <p style="color:var(--muted);margin:8px auto 0">Tap any piece to shop it 🌸</p></div>
-    <div class="ring-wrap"><div class="ring">
+    <p style="color:var(--muted);margin:8px auto 0">Swipe to spin · tap any piece to shop it 🌸</p></div>
+    <div class="ring-wrap" [class.dragging]="dragging" (pointerdown)="ringDown($event)" (pointermove)="ringMove($event)" (pointerup)="ringUp($event)" (pointercancel)="ringUp($event)" (pointerleave)="ringUp($event)"><div class="ring" [style.transform]="ringStyle()">
       @for (p of ring(); let i = $index; track p._id) {
-        <a [routerLink]="['/product',p._id]" [style.transform]="ringTransform(i)"><img [src]="img(p.images[0])" [alt]="p.name" loading="lazy"><span class="brand-chip">{{p.brand}}</span></a>
+        <a [routerLink]="['/product',p._id]" [style.transform]="ringTransform(i)" (click)="ringClick($event)" draggable="false"><img [src]="img(p.images[0])" [alt]="p.name" loading="lazy"><span class="brand-chip">{{p.brand}}</span></a>
       }
     </div></div>
     <div class="chips" style="justify-content:center">
@@ -152,7 +150,7 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
     </div>
   </section>`,
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   featured = signal<Product[]>([]); ring = signal<Product[]>([]); offers = signal<Product[]>([]); loading = signal(true);
   email = ''; joined = signal(false); egp = egp; heroImg = heroImg; makeupImg = makeupImg; perfumeImg = perfumeImg; skincareImg = skincareImg;
   constructor(public api: ApiService) {}
@@ -161,7 +159,18 @@ export class HomeComponent implements OnInit {
     this.api.getProducts({ offer: true }).subscribe(l => this.offers.set(l.slice(0, 4)));
   }
   img = imgUrl;
+  rotation = signal(0); dragging = false;
+  private lastX = 0; private moved = 0; private velocity = 0; private lastT = 0;
+  private raf = 0; private resumeAt = 0; private suppressClick = false;
+  ringStyle(){ return `rotateY(${this.rotation()}deg)`; }
   ringTransform(i:number){ const n=Math.max(this.ring().length,1); const r = typeof window!=='undefined' && window.innerWidth<600 ? 230 : 300; return `rotateY(${i*360/n}deg) translateZ(${r}px)`; }
+  ringDown(e:PointerEvent){ this.dragging=true; this.lastX=e.clientX; this.moved=0; this.velocity=0; this.lastT=performance.now(); this.resumeAt=Number.POSITIVE_INFINITY; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); }
+  ringMove(e:PointerEvent){ if(!this.dragging) return; const dx=e.clientX-this.lastX; const now=performance.now(); const dt=Math.max(now-this.lastT,1); this.lastX=e.clientX; this.lastT=now; this.moved+=Math.abs(dx); const deg=dx*0.35; this.rotation.update(v=>v+deg); this.velocity=deg/dt*16; }
+  ringUp(e:PointerEvent){ if(!this.dragging) return; this.dragging=false; this.suppressClick=this.moved>8; this.resumeAt=performance.now()+2500; }
+  ringClick(e:Event){ if(this.suppressClick){ e.preventDefault(); e.stopPropagation(); this.suppressClick=false; } }
+  private tick=()=>{ const now=performance.now(); if(!this.dragging){ if(Math.abs(this.velocity)>0.02){ this.rotation.update(v=>v+this.velocity); this.velocity*=0.95; } else if(now>=this.resumeAt && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ this.rotation.update(v=>v-0.18); } } this.raf=requestAnimationFrame(this.tick); };
+  ngAfterViewInit(){ this.raf=requestAnimationFrame(this.tick); }
+  ngOnDestroy(){ cancelAnimationFrame(this.raf); }
   join() { if (this.email.includes('@')) this.joined.set(true); }
 }
 

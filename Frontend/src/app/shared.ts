@@ -174,9 +174,9 @@ export class CartDrawerComponent {
     nav.main a{letter-spacing:.3em;text-transform:uppercase;font-size:13px;font-weight:500;color:var(--brown);padding-bottom:4px;border-bottom:2px solid transparent;transition:.2s}
     nav.main a:hover{color:var(--rose)} nav.main a.active{border-color:var(--brown)}
     .icons{display:flex;justify-content:flex-end;gap:10px}
-    .burger{display:block;background:none;border:0;font-size:24px;color:var(--brown);justify-self:start;padding:6px}
+    .burger{display:flex;align-items:center;justify-content:center;width:46px;height:46px;background:none;border:0;font-size:26px;line-height:1;color:var(--brown);justify-self:start;padding:6px;position:relative;z-index:210;touch-action:manipulation}
     .searchbar{border-top:1px solid #e9e1ca;padding:14px 0}
-    .scrim-menu{position:fixed;inset:0;background:rgba(75,56,15,.42);z-index:190}.mobile-menu{position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);background:var(--cream);z-index:200;padding:22px 24px 30px;overflow-y:auto;transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,.8,.25,1);box-shadow:24px 0 50px rgba(75,56,15,.22)}.mobile-menu.open{transform:none}.mobile-menu h4{font-family:'Playfair Display',serif;font-size:26px;margin:4px 0 14px}
+    .scrim-menu{position:fixed;inset:0;background:rgba(75,56,15,.42);z-index:290}.mobile-menu{position:fixed;top:0;left:0;bottom:0;height:100dvh;width:min(340px,86vw);background:var(--cream);z-index:300;padding:22px 24px 30px;overflow-y:auto;transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.25,1),visibility 0s .35s;box-shadow:24px 0 50px rgba(75,56,15,.22)}.mobile-menu.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .35s cubic-bezier(.2,.8,.25,1)}.mobile-menu h4{font-family:'Playfair Display',serif;font-size:26px;margin:4px 0 14px}
     .mobile-menu a{display:block;padding:12px 4px;letter-spacing:.28em;text-transform:uppercase;font-size:14px;border-bottom:1px solid #eee5cf}
     @media(max-width:760px){.logo img{height:50px}}
   `],
@@ -184,7 +184,7 @@ export class CartDrawerComponent {
   <header>
     <div class="wrap">
       <div class="bar">
-        <div><button class="burger" (click)="menuOpen.set(!menuOpen())" aria-label="Menu">☰</button></div>
+        <div><button type="button" class="burger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="category-menu" aria-label="Open categories menu">☰</button></div>
         <a class="logo" routerLink="/" aria-label="Elaré home"><img src="assets/logo.svg" alt="Elaré"></a>
         <div class="icons">
           <button class="icon-btn" (click)="searchOpen.set(!searchOpen())" aria-label="Search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
@@ -197,8 +197,10 @@ export class CartDrawerComponent {
           <input class="input" name="q" [(ngModel)]="q" placeholder="Search blush, lipstick, perfume…" autofocus>
           <button class="btn" type="submit">Search</button></form></div>
       }
+    </div>
+  </header>
       @if (menuOpen()) { <div class="scrim-menu" (click)="menuOpen.set(false)"></div> }
-      <nav class="mobile-menu" [class.open]="menuOpen()" aria-label="Categories">
+      <nav id="category-menu" class="mobile-menu" [class.open]="menuOpen()" [attr.aria-hidden]="!menuOpen()" aria-label="Categories">
         <div style="display:flex;justify-content:space-between;align-items:center"><img src="assets/logo.svg" alt="Elaré" style="height:52px"><button class="icon-btn" (click)="menuOpen.set(false)" aria-label="Close menu">✕</button></div>
         <h4>Shop by category</h4>
         <a routerLink="/shop/makeup" (click)="menuOpen.set(false)">Makeup</a>
@@ -211,8 +213,7 @@ export class CartDrawerComponent {
         <a routerLink="/pre-order" (click)="menuOpen.set(false)">Pre-Order</a>
         <a routerLink="/cart" (click)="menuOpen.set(false)">Your bag ({{cart.count()}})</a>
       </nav>
-    </div>
-  </header>`,
+`,
 })
 export class HeaderComponent implements OnInit {
   menuOpen = signal(false); searchOpen = signal(false); q = '';
@@ -225,6 +226,7 @@ export class HeaderComponent implements OnInit {
       this.makeupBrands.set(brands('makeup')); this.perfumeBrands.set(brands('perfumes')); this.skincareBrands.set(brands('skincare'));
     });
   }
+  toggleMenu(){ this.menuOpen.update(v=>!v); }
   doSearch() { this.searchOpen.set(false); this.router.navigate(['/shop/all'], { queryParams: { search: this.q } }); }
 }
 
