@@ -39,7 +39,7 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
     .marquee-track span{padding:0 18px}
     @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
     .petal{position:absolute;color:rgba(183,110,121,.38);pointer-events:none;z-index:0}
-    .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1000px;margin:0 auto}@media(min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}}@media(min-width:760px){.tiles{gap:18px}}
+    .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1000px;margin:0 auto}@media(min-width:760px){.tiles{grid-template-columns:repeat(5,1fr)}}@media(min-width:760px){.tiles{gap:18px}}
     .tile{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/4;display:block}@media(min-width:760px){.tile{aspect-ratio:4/3}}
     .tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.tile:hover img{transform:scale(1.06)}
     .tile .cap{position:absolute;inset:auto 0 0 0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(75,56,15,.72));color:var(--cream);text-align:center}.tile .cap .eyebrow{display:none}@media(min-width:760px){.tile .cap{padding:36px 20px 16px}.tile .cap .eyebrow{display:block}}
@@ -51,7 +51,7 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
     .ring .brand-chip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(246,244,233,.94);border-radius:999px;padding:5px 14px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--brown);white-space:nowrap}
     @media(max-width:600px){.ring{width:150px;height:205px}}
     @media(prefers-reduced-motion:reduce){.ring{transition:none}}
-    .story{background:linear-gradient(120deg,var(--pink),var(--cream2));border-radius:28px;padding:48px 30px;text-align:center}
+    .preorder-tile{background:linear-gradient(160deg,#f3d9dc,var(--rose));color:#fff}.preorder-tile .cap{background:linear-gradient(transparent,rgba(120,45,60,.55))}.preorder-banner{max-width:1000px;margin:18px auto 0;background:linear-gradient(120deg,var(--pink),#fff8f9);border:1px solid #efcdd3;border-radius:24px;padding:26px;text-align:center;box-shadow:0 18px 36px rgba(183,110,121,.16)}.preorder-banner h3{font-size:30px;margin:4px 0}.preorder-banner p{color:#6b5a38;margin:6px auto 16px;max-width:560px}.story{background:linear-gradient(120deg,var(--pink),var(--cream2));border-radius:28px;padding:48px 30px;text-align:center}
     .perks{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;text-align:center}
     @media(min-width:860px){.perks{grid-template-columns:repeat(4,1fr)}}
     .perk{background:var(--white);border:1px solid #eee5cf;border-radius:16px;padding:22px 14px}
@@ -92,9 +92,12 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
         <div class="cap"><span class="eyebrow" style="color:var(--pink)">Cleanser · Serum · SPF</span><h3>Skincare</h3><span>Shop now →</span></div></a>
       <a class="tile" routerLink="/shop/offers"><img [src]="heroImg" alt="Offers">
         <div class="cap"><span class="eyebrow" style="color:var(--pink)">Limited time</span><h3>Offers</h3><span>Shop now →</span></div></a>
+      <a class="tile preorder-tile" routerLink="/pre-order"><img [src]="skincareImg" alt="Pre-Order">
+        <div class="cap"><span class="eyebrow" style="color:var(--pink)">Request Order</span><h3>Pre-Order</h3><span>Request Order →</span></div></a>
     </div>
   </section>
 
+  <section class="wrap"><div class="preorder-banner"><span class="eyebrow">Can't find it?</span><h3>Pre-Order</h3><p><strong>Request Order</strong> — tell us the product you want and we'll get it for you.</p><a class="btn pink" routerLink="/pre-order">Request Order</a></div></section>
   <section class="section wrap" style="padding-bottom:10px">
     <div class="section-head"><span class="eyebrow">Original, chosen with love</span><h2>Shop the favourites</h2>
     <p style="color:var(--muted);margin:8px auto 0">Swipe to spin · tap any piece to shop it 🌸</p></div>
@@ -106,7 +109,7 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
     <div class="chips" style="justify-content:center">
       <a class="chip" routerLink="/shop/all">All products</a><a class="chip" routerLink="/shop/makeup">Makeup</a>
       <a class="chip" routerLink="/shop/skincare">Skincare</a><a class="chip" routerLink="/shop/perfumes">Perfumes</a>
-      <a class="chip" routerLink="/pre-order">Pre-order</a>
+      <a class="chip" routerLink="/pre-order">Pre-Order · Request Order</a>
     </div>
   </section>
 
@@ -596,7 +599,7 @@ export class InfoComponent {
   template: `
   <section class="wrap" style="padding:44px 20px 80px;max-width:820px">
     <div class="section-head"><span class="eyebrow">Looking for something? <app-flower></app-flower></span>
-      <h2>Pre-Order</h2>
+      <h2>Pre-Order</h2><p class="eyebrow" style="color:var(--rose);margin-top:6px">Request Order</p>
       <p style="color:var(--muted);max-width:520px;margin:12px auto 0">Tell us the product you want and we'll get it for you.</p></div>
     <div class="steps">
       <div class="step"><b>1</b><span>Tell us the product you want</span></div>
@@ -607,7 +610,7 @@ export class InfoComponent {
     @else {
       @if (error()) { <div class="banner error" style="max-width:640px;margin:0 auto 16px">{{error()}}</div> }
       <form class="req-card" (ngSubmit)="submit()">
-        <h3>Request a product</h3>
+        <h3>Request Order</h3><p style="color:var(--muted);margin:-12px 0 18px">Request a product</p>
         <div class="field"><input class="input" name="productName" [(ngModel)]="form.productName" placeholder="Product name *" required></div>
         <div class="field"><input class="input" name="link" [(ngModel)]="form.link" placeholder="Link (optional)"></div>
         <div class="field"><input class="input" name="brand" [(ngModel)]="form.brand" placeholder="Brand (optional)"></div>

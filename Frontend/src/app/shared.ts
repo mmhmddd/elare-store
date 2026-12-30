@@ -181,7 +181,7 @@ export class CartDrawerComponent {
     .burger{display:flex;align-items:center;justify-content:center;width:46px;height:46px;background:none;border:0;font-size:26px;line-height:1;color:var(--brown);justify-self:start;padding:6px;position:relative;z-index:210;touch-action:manipulation}
     .searchbar{border-top:1px solid #e9e1ca;padding:14px 0}
     .scrim-menu{position:fixed;inset:0;background:rgba(75,56,15,.42);z-index:290}.mobile-menu{position:fixed;top:0;left:0;bottom:0;height:100dvh;width:min(340px,86vw);background:var(--cream);z-index:300;padding:22px 24px 30px;overflow-y:auto;transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.25,1),visibility 0s .35s;box-shadow:24px 0 50px rgba(75,56,15,.22)}.mobile-menu.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .35s cubic-bezier(.2,.8,.25,1)}.mobile-menu h4{font-family:'Playfair Display',serif;font-size:26px;margin:4px 0 14px}
-    .mobile-menu a{display:block;padding:12px 4px;letter-spacing:.28em;text-transform:uppercase;font-size:14px;border-bottom:1px solid #eee5cf}
+    .mobile-menu a{display:block;padding:12px 4px;letter-spacing:.28em;text-transform:uppercase;font-size:14px;border-bottom:1px solid #eee5cf}.preorder-link{background:linear-gradient(120deg,var(--pink),#fff7f8);border:1px solid #efcdd3!important;border-radius:16px;padding:16px!important;margin:10px 0}.preorder-link small{display:block;letter-spacing:.18em;font-size:10px;color:var(--rose);margin-top:5px;text-transform:uppercase}.preorder-foot small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink2);margin-top:2px}
     @media(max-width:760px){.logo img{height:50px}}
   `],
   template: `
@@ -235,7 +235,7 @@ export class CartDrawerComponent {
           </div></div></div>
         </div>
         <a routerLink="/shop/offers" (click)="closeMenu()">Offers</a>
-        <a routerLink="/pre-order" (click)="closeMenu()">Pre-Order</a>
+        <a class="preorder-link" routerLink="/pre-order" (click)="closeMenu()">Pre-Order<small>Request Order</small></a>
         <a routerLink="/cart" (click)="closeMenu()">Your bag ({{cart.count()}})</a>
       </nav>
 `,
@@ -288,7 +288,7 @@ export class HeaderComponent implements OnInit {
         <a class="fl" routerLink="/shop/offers">Offers</a>
         <a class="fl" routerLink="/shop/all">Shop all</a>
         <a class="fl" routerLink="/cart">Your bag</a>
-        <a class="fl" routerLink="/pre-order">Pre-Order</a>
+        <a class="fl preorder-foot" routerLink="/pre-order">Pre-Order<small>Request Order</small></a>
       </div>
       <div><h4>Help</h4>
         <a class="fl" routerLink="/help/contact">Contact</a>
