@@ -1,8 +1,8 @@
 const PreOrder = require('../models/PreOrder');
 const asyncHandler = require('../utils/asyncHandler');
 exports.createPreOrder = asyncHandler(async (req, res) => {
-  const { productName, brand, customerName, phone, notes } = req.body || {};
-  const preOrder = await PreOrder.create({ productName, brand, customerName, phone, notes });
+  const { productName, link, brand, customerName, phone, notes } = req.body || {};
+  const preOrder = await PreOrder.create({ productName, link, brand, customerName, phone, notes });
   res.status(201).json({ preOrder });
 });
 exports.getPreOrders = asyncHandler(async (req, res) => {

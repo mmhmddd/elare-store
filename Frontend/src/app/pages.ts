@@ -44,6 +44,15 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
     .tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.tile:hover img{transform:scale(1.06)}
     .tile .cap{position:absolute;inset:auto 0 0 0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(75,56,15,.72));color:var(--cream);text-align:center}.tile .cap .eyebrow{display:none}@media(min-width:760px){.tile .cap{padding:36px 20px 16px}.tile .cap .eyebrow{display:block}}
     .tile .cap h3{color:var(--cream);font-size:18px;margin:2px 0}@media(min-width:760px){.tile .cap h3{font-size:26px}}
+    .ring-wrap{overflow:hidden;padding:10px 0 26px;perspective:1200px}
+    .ring{position:relative;width:190px;height:250px;margin:26px auto 8px;transform-style:preserve-3d;animation:ringSpin 26s linear infinite}
+    .ring-wrap:hover .ring{animation-play-state:paused}
+    .ring a{position:absolute;inset:0;border-radius:20px;overflow:hidden;box-shadow:0 24px 44px rgba(75,56,15,.28);backface-visibility:hidden;background:var(--pink)}
+    .ring img{width:100%;height:100%;object-fit:cover;display:block}
+    .ring .brand-chip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(246,244,233,.94);border-radius:999px;padding:5px 14px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--brown);white-space:nowrap}
+    @keyframes ringSpin{from{transform:rotateY(0)}to{transform:rotateY(-360deg)}}
+    @media(max-width:600px){.ring{width:150px;height:205px}}
+    @media(prefers-reduced-motion:reduce){.ring{animation:none}}
     .story{background:linear-gradient(120deg,var(--pink),var(--cream2));border-radius:28px;padding:48px 30px;text-align:center}
     .perks{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;text-align:center}
     @media(min-width:860px){.perks{grid-template-columns:repeat(4,1fr)}}
@@ -88,6 +97,21 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
     </div>
   </section>
 
+  <section class="section wrap" style="padding-bottom:10px">
+    <div class="section-head"><span class="eyebrow">Original, chosen with love</span><h2>Shop the favourites</h2>
+    <p style="color:var(--muted);margin:8px auto 0">Tap any piece to shop it 🌸</p></div>
+    <div class="ring-wrap"><div class="ring">
+      @for (p of ring(); let i = $index; track p._id) {
+        <a [routerLink]="['/product',p._id]" [style.transform]="ringTransform(i)"><img [src]="img(p.images[0])" [alt]="p.name" loading="lazy"><span class="brand-chip">{{p.brand}}</span></a>
+      }
+    </div></div>
+    <div class="chips" style="justify-content:center">
+      <a class="chip" routerLink="/shop/all">All products</a><a class="chip" routerLink="/shop/makeup">Makeup</a>
+      <a class="chip" routerLink="/shop/skincare">Skincare</a><a class="chip" routerLink="/shop/perfumes">Perfumes</a>
+      <a class="chip" routerLink="/pre-order">Pre-order</a>
+    </div>
+  </section>
+
   <section class="section wrap">
     <div class="section-head"><span class="eyebrow">Loved by you <app-flower></app-flower></span><h2>Featured favourites</h2></div>
     @if (loading()) { <p style="text-align:center;color:var(--muted)">Loading pretty things…</p> }
@@ -129,13 +153,15 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
   </section>`,
 })
 export class HomeComponent implements OnInit {
-  featured = signal<Product[]>([]); offers = signal<Product[]>([]); loading = signal(true);
+  featured = signal<Product[]>([]); ring = signal<Product[]>([]); offers = signal<Product[]>([]); loading = signal(true);
   email = ''; joined = signal(false); egp = egp; heroImg = heroImg; makeupImg = makeupImg; perfumeImg = perfumeImg; skincareImg = skincareImg;
   constructor(public api: ApiService) {}
   ngOnInit() {
-    this.api.getProducts({ featured: true }).subscribe(l => { this.featured.set(l.slice(0, 8)); this.loading.set(false); });
+    this.api.getProducts({ featured: true }).subscribe(l => { this.featured.set(l.slice(0, 8)); this.ring.set(l.slice(0, 8)); this.loading.set(false); }); this.api.getProducts({}).subscribe(l => { if (this.ring().length < 6) this.ring.set(l.slice(0, 8)); });
     this.api.getProducts({ offer: true }).subscribe(l => this.offers.set(l.slice(0, 4)));
   }
+  img = imgUrl;
+  ringTransform(i:number){ const n=Math.max(this.ring().length,1); const r = typeof window!=='undefined' && window.innerWidth<600 ? 230 : 300; return `rotateY(${i*360/n}deg) translateZ(${r}px)`; }
   join() { if (this.email.includes('@')) this.joined.set(true); }
 }
 
@@ -481,39 +507,52 @@ export class InfoComponent {
 
 @Component({
   selector: 'app-pre-order', standalone: true, imports: [CommonModule, FormsModule, FlowerComponent],
+  styles: [`
+    .steps{display:grid;gap:14px;max-width:560px;margin:26px auto 30px;text-align:left}
+    .step{display:flex;gap:14px;align-items:center;font-size:16px;color:var(--brown)}
+    .step b{flex:0 0 38px;height:38px;border-radius:50%;background:var(--pink);color:var(--rose);display:grid;place-items:center;font-family:'Playfair Display',serif}
+    .req-card{background:var(--white);border:1px solid #f0dfe2;border-radius:26px;padding:30px 26px;box-shadow:0 24px 50px rgba(183,110,121,.16);max-width:640px;margin:0 auto}
+    .req-card h3{font-size:30px;margin:0 0 20px}
+    .req-card .input{border-radius:14px;padding:15px 16px;background:#fffdf8}
+    .send{width:100%;border:0;border-radius:999px;padding:16px;background:var(--rose);color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:.2s}
+    .send:hover:not(:disabled){filter:brightness(1.07)} .send:disabled{opacity:.6}
+  `],
   template: `
-  <section class="wrap" style="padding:44px 20px 80px;max-width:720px">
+  <section class="wrap" style="padding:44px 20px 80px;max-width:820px">
     <div class="section-head"><span class="eyebrow">Looking for something? <app-flower></app-flower></span>
       <h2>Pre-Order</h2>
-      <p style="color:var(--muted);max-width:520px;margin:12px auto 0">Tell us the product you want — name and brand — and we'll do our best to get it for you, then contact you on your phone.</p></div>
-    @if (done()) { <div class="banner ok" style="text-align:center;padding:28px">Thank you 🌸 Your pre-order request is saved. We'll contact you soon.</div> }
+      <p style="color:var(--muted);max-width:520px;margin:12px auto 0">Tell us the product you want and we'll get it for you.</p></div>
+    <div class="steps">
+      <div class="step"><b>1</b><span>Tell us the product you want</span></div>
+      <div class="step"><b>2</b><span>We send you a price on WhatsApp</span></div>
+      <div class="step"><b>3</b><span>It lands in Egypt and comes to you</span></div>
+    </div>
+    @if (done()) { <div class="banner ok" style="text-align:center;padding:28px;max-width:640px;margin:0 auto">Thank you 🌸 Your request is saved. We'll send you the price on WhatsApp soon.</div> }
     @else {
-      @if (error()) { <div class="banner error">{{error()}}</div> }
-      <form (ngSubmit)="submit()" style="background:var(--white);border:1px solid #eee5cf;border-radius:20px;padding:28px">
-        <div class="field"><label class="lbl">Product name *</label>
-          <input class="input" name="productName" [(ngModel)]="form.productName" placeholder="e.g. Rare Beauty Soft Pinch Blush" required></div>
-        <div class="field"><label class="lbl">Brand</label>
-          <input class="input" name="brand" [(ngModel)]="form.brand" placeholder="Brand name"></div>
-        <div class="form-grid">
-          <div class="field"><label class="lbl">Your name *</label>
-            <input class="input" name="customerName" [(ngModel)]="form.customerName" required></div>
-          <div class="field"><label class="lbl">Phone / WhatsApp *</label>
-            <input class="input" name="phone" [(ngModel)]="form.phone" placeholder="01xxxxxxxxx" required></div>
-        </div>
-        <div class="field"><label class="lbl">Notes</label>
-          <textarea class="input" name="notes" [(ngModel)]="form.notes" rows="3" placeholder="Shade, size, or anything else…"></textarea></div>
-        <button class="btn block" [disabled]="busy()">{{busy() ? 'Sending…' : 'Send pre-order request'}}</button>
+      @if (error()) { <div class="banner error" style="max-width:640px;margin:0 auto 16px">{{error()}}</div> }
+      <form class="req-card" (ngSubmit)="submit()">
+        <h3>Request a product</h3>
+        <div class="field"><input class="input" name="productName" [(ngModel)]="form.productName" placeholder="Product name *" required></div>
+        <div class="field"><input class="input" name="link" [(ngModel)]="form.link" placeholder="Link (optional)"></div>
+        <div class="field"><input class="input" name="brand" [(ngModel)]="form.brand" placeholder="Brand (optional)"></div>
+        <div class="field"><input class="input" name="customerName" [(ngModel)]="form.customerName" placeholder="Your name *" required></div>
+        <div class="field"><input class="input" name="phone" [(ngModel)]="form.phone" placeholder="WhatsApp number *" required></div>
+        <div class="field"><textarea class="input" name="notes" [(ngModel)]="form.notes" rows="3" placeholder="Shade, size, notes…"></textarea></div>
+        <p style="color:var(--muted);font-size:13px;margin:4px 0 18px">We use your number only to send the quote and updates about this request.</p>
+        <button class="send" [disabled]="busy()">{{busy() ? 'Sending…' : 'Send request'}}</button>
       </form>
     }
+    <h2 style="text-align:center;font-size:34px;margin:56px 0 8px">Pre-order <em style="color:var(--rose)">favourites</em></h2>
+    <p style="text-align:center;color:var(--muted)">The pieces everyone asks us for 🌸</p>
   </section>`,
 })
 export class PreOrderComponent {
-  form = { productName: '', brand: '', customerName: '', phone: '', notes: '' };
+  form = { productName: '', link: '', brand: '', customerName: '', phone: '', notes: '' };
   busy = signal(false); done = signal(false); error = signal('');
   constructor(private api: ApiService) {}
   submit() {
     if (!this.form.productName.trim() || !this.form.customerName.trim() || !this.form.phone.trim()) {
-      this.error.set('Please fill product name, your name and phone.'); return;
+      this.error.set('Please fill product name, your name and WhatsApp number.'); return;
     }
     this.busy.set(true); this.error.set('');
     this.api.createPreOrder(this.form).subscribe({

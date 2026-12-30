@@ -174,11 +174,11 @@ export class CartDrawerComponent {
     nav.main a{letter-spacing:.3em;text-transform:uppercase;font-size:13px;font-weight:500;color:var(--brown);padding-bottom:4px;border-bottom:2px solid transparent;transition:.2s}
     nav.main a:hover{color:var(--rose)} nav.main a.active{border-color:var(--brown)}
     .icons{display:flex;justify-content:flex-end;gap:10px}
-    .burger{display:none;background:none;border:0;font-size:24px;color:var(--brown);justify-self:start;padding:6px}
+    .burger{display:block;background:none;border:0;font-size:24px;color:var(--brown);justify-self:start;padding:6px}
     .searchbar{border-top:1px solid #e9e1ca;padding:14px 0}
-    .mobile-menu{display:none;border-top:1px solid #e9e1ca;padding:10px 0 18px}
+    .scrim-menu{position:fixed;inset:0;background:rgba(75,56,15,.42);z-index:190}.mobile-menu{position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);background:var(--cream);z-index:200;padding:22px 24px 30px;overflow-y:auto;transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,.8,.25,1);box-shadow:24px 0 50px rgba(75,56,15,.22)}.mobile-menu.open{transform:none}.mobile-menu h4{font-family:'Playfair Display',serif;font-size:26px;margin:4px 0 14px}
     .mobile-menu a{display:block;padding:12px 4px;letter-spacing:.28em;text-transform:uppercase;font-size:14px;border-bottom:1px solid #eee5cf}
-    @media(max-width:760px){nav.main{display:none}.burger{display:block}.logo img{height:50px}.mobile-menu.open{display:block}}
+    @media(max-width:760px){.logo img{height:50px}}
   `],
   template: `
   <header>
@@ -197,38 +197,10 @@ export class CartDrawerComponent {
           <input class="input" name="q" [(ngModel)]="q" placeholder="Search blush, lipstick, perfume…" autofocus>
           <button class="btn" type="submit">Search</button></form></div>
       }
-      <nav class="main">
-        <div class="nav-item">
-          <a routerLink="/shop/makeup" routerLinkActive="active">Makeup</a>
-          <div class="dropdown">
-            <h5>Shop by category</h5>
-            @for (s of makeupSubs; track s) { <a routerLink="/shop/makeup" [queryParams]="{sub:s}">{{s}}</a> }
-            @if (makeupBrands().length) { <h5 style="margin-top:12px">Brands</h5>
-              @for (b of makeupBrands(); track b) { <a routerLink="/shop/makeup" [queryParams]="{brand:b}">{{b}}</a> } }
-          </div>
-        </div>
-        <div class="nav-item">
-          <a routerLink="/shop/perfumes" routerLinkActive="active">Perfumes</a>
-          <div class="dropdown">
-            <h5>Perfume brands</h5>
-            @for (b of perfumeBrands(); track b) { <a routerLink="/shop/perfumes" [queryParams]="{brand:b}">{{b}}</a> }
-            <h5 style="margin-top:12px">Shop by family</h5>
-            @for (s of perfumeSubs; track s) { <a routerLink="/shop/perfumes" [queryParams]="{sub:s}">{{s}}</a> }
-          </div>
-        </div>
-        <div class="nav-item">
-          <a routerLink="/shop/skincare" routerLinkActive="active">Skincare</a>
-          <div class="dropdown">
-            <h5>Shop by category</h5>
-            @for (s of skincareSubs; track s) { <a routerLink="/shop/skincare" [queryParams]="{sub:s}">{{s}}</a> }
-            @if (skincareBrands().length) { <h5 style="margin-top:12px">Brands</h5>
-              @for (b of skincareBrands(); track b) { <a routerLink="/shop/skincare" [queryParams]="{brand:b}">{{b}}</a> } }
-          </div>
-        </div>
-        <div class="nav-item"><a routerLink="/shop/offers" routerLinkActive="active">Offers</a></div>
-        <div class="nav-item"><a routerLink="/pre-order" routerLinkActive="active">Pre-Order</a></div>
-      </nav>
-      <nav class="mobile-menu" [class.open]="menuOpen()">
+      @if (menuOpen()) { <div class="scrim-menu" (click)="menuOpen.set(false)"></div> }
+      <nav class="mobile-menu" [class.open]="menuOpen()" aria-label="Categories">
+        <div style="display:flex;justify-content:space-between;align-items:center"><img src="assets/logo.svg" alt="Elaré" style="height:52px"><button class="icon-btn" (click)="menuOpen.set(false)" aria-label="Close menu">✕</button></div>
+        <h4>Shop by category</h4>
         <a routerLink="/shop/makeup" (click)="menuOpen.set(false)">Makeup</a>
         <div class="mobile-sub">@for (s of makeupSubs; track s) { <a routerLink="/shop/makeup" [queryParams]="{sub:s}" (click)="menuOpen.set(false)">{{s}}</a> }</div>
         <a routerLink="/shop/perfumes" (click)="menuOpen.set(false)">Perfumes</a>
