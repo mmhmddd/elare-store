@@ -6,10 +6,10 @@ import { Product, Order, egp, MAKEUP_SUBS, PERFUME_SUBS, SKINCARE_SUBS } from '.
 import { ApiService, CartService, imgUrl, apiError } from './services';
 import { ProductCardComponent, FlowerComponent, AddonsComponent, FreeBarComponent } from './shared';
 
-const heroImg = 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?q=80&w=1200&auto=format&fit=crop';
-const makeupImg = 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?q=80&w=900&auto=format&fit=crop';
-const perfumeImg = 'https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=900&auto=format&fit=crop';
-const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q=80&w=900&auto=format&fit=crop';
+const heroImg = 'https://images.unsplash.com/photo-1515688594390-b649af70d282?q=80&w=1200&auto=format&fit=crop';
+const makeupImg = 'https://images.unsplash.com/photo-1631730486572-226d1f595b68?q=80&w=900&auto=format&fit=crop';
+const perfumeImg = 'https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?q=80&w=900&auto=format&fit=crop';
+const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac8?q=80&w=900&auto=format&fit=crop';
 
 @Component({
   selector: 'app-home', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, FlowerComponent],
@@ -27,23 +27,27 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
     .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:22px;padding:0 4px}
     .hero-ctas .btn{box-shadow:0 14px 28px rgba(75,56,15,.18);flex:0 1 auto}
     @media(max-width:480px){.hero-ctas .btn{flex:1 1 140px;padding-left:14px;padding-right:14px}}
-    .hero-arches{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:880px;margin:34px auto 0;padding:0 18px}
-    @media(min-width:760px){.hero-arches{gap:22px;margin-top:44px}}
-    .arch{position:relative;border-radius:999px 999px 18px 18px;overflow:hidden;border:5px solid rgba(255,253,246,.9);box-shadow:0 24px 44px rgba(183,110,121,.30);aspect-ratio:3/4.1;display:block;background:var(--pink)}
-    .arch.mid{transform:translateY(-16px)}
-    @media(min-width:760px){.arch.mid{transform:translateY(-26px)}}
-    .arch img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}.arch:hover img{transform:scale(1.06)}
-    .arch span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(246,244,233,.92);color:var(--brown);border-radius:999px;padding:6px 14px;font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;white-space:nowrap;max-width:92%}
+    .hero-cats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:920px;margin:34px auto 0;padding:0 18px}
+    @media(min-width:760px){.hero-cats{gap:20px;margin-top:44px}}
+    .cat-card{position:relative;border-radius:28px;overflow:hidden;box-shadow:0 22px 44px rgba(75,56,15,.20),inset 0 0 0 1px rgba(255,255,255,.55);aspect-ratio:3/4.05;display:block;background:var(--pink);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s}
+    .cat-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(59,39,8,.46));pointer-events:none}
+    .cat-card:hover{transform:translateY(-6px);box-shadow:0 30px 54px rgba(75,56,15,.26)}
+    .cat-card.mid{transform:translateY(-14px)}.cat-card.mid:hover{transform:translateY(-20px)}
+    @media(min-width:760px){.cat-card.mid{transform:translateY(-24px)}.cat-card.mid:hover{transform:translateY(-30px)}}
+    .cat-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.22,1,.36,1)}.cat-card:hover img{transform:scale(1.07)}
+    .cat-card span{position:absolute;z-index:1;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,253,246,.88);backdrop-filter:blur(12px);color:var(--brown);border-radius:18px;padding:10px 12px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+    .cat-card span::after{content:"↗";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brown);color:var(--cream);font-size:14px;letter-spacing:0;flex:0 0 auto}
+    @media(max-width:560px){.cat-card{border-radius:22px}.cat-card span{left:8px;right:8px;bottom:8px;padding:8px;font-size:9px;letter-spacing:.1em}.cat-card span::after{width:22px;height:22px}}
     .marquee{position:relative;z-index:1;margin-top:30px;background:var(--brown);color:var(--cream);overflow:hidden;padding:11px 0;transform:rotate(-.6deg) scale(1.02)}
     .marquee-track{display:flex;gap:0;width:max-content;animation:mq 26s linear infinite;font-size:11px;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap}
     .marquee-track span{padding:0 18px}
     @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
     .petal{position:absolute;color:rgba(183,110,121,.38);pointer-events:none;z-index:0}
     .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1000px;margin:0 auto}@media(min-width:760px){.tiles{grid-template-columns:repeat(5,1fr)}}@media(min-width:760px){.tiles{gap:18px}}
-    .tile{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/4;display:block}@media(min-width:760px){.tile{aspect-ratio:4/3}}
+    .tile{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:3/4;display:block;box-shadow:0 18px 38px rgba(75,56,15,.16);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s}.tile:hover{transform:translateY(-5px);box-shadow:0 26px 48px rgba(75,56,15,.22)}@media(min-width:760px){.tile{aspect-ratio:4/3}}
     .tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.tile:hover img{transform:scale(1.06)}
-    .tile .cap{position:absolute;inset:auto 0 0 0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(75,56,15,.72));color:var(--cream);text-align:center}.tile .cap .eyebrow{display:none}@media(min-width:760px){.tile .cap{padding:36px 20px 16px}.tile .cap .eyebrow{display:block}}
-    .tile .cap h3{color:var(--cream);font-size:18px;margin:2px 0}@media(min-width:760px){.tile .cap h3{font-size:26px}}
+    .tile .cap{position:absolute;inset:auto 10px 10px;padding:14px;background:rgba(255,253,246,.88);backdrop-filter:blur(12px);border-radius:18px;color:var(--brown);text-align:left}.tile .cap span:last-child{font-size:12px;font-weight:700;color:var(--rose)}.tile .cap .eyebrow{display:none}@media(min-width:760px){.tile .cap{padding:16px}.tile .cap .eyebrow{display:block}}
+    .tile .cap h3{color:var(--brown);font-size:18px;margin:2px 0}@media(min-width:760px){.tile .cap h3{font-size:26px}}
     .ring-wrap{overflow:hidden;padding:10px 0 26px;perspective:1200px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.ring-wrap.dragging{cursor:grabbing}.ring-wrap img{-webkit-user-drag:none;pointer-events:none}
     .ring{position:relative;width:190px;height:250px;margin:26px auto 8px;transform-style:preserve-3d;will-change:transform}
     .ring a{position:absolute;inset:0;border-radius:20px;overflow:hidden;box-shadow:0 24px 44px rgba(75,56,15,.28);backface-visibility:hidden;background:var(--pink)}
@@ -71,10 +75,10 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
         <a class="btn ghost" routerLink="/shop/offers">Today's offers</a>
       </div>
     </div>
-    <div class="hero-arches fade-up">
-      <a class="arch" routerLink="/shop/makeup"><img [src]="makeupImg" alt="Makeup"><span>Makeup</span></a>
-      <a class="arch mid" routerLink="/shop/perfumes"><img [src]="perfumeImg" alt="Perfumes"><span>Perfumes</span></a>
-      <a class="arch" routerLink="/shop/skincare"><img [src]="skincareImg" alt="Skincare"><span>Skincare</span></a>
+    <div class="hero-cats fade-up">
+      <a class="cat-card" routerLink="/shop/makeup"><img [src]="makeupImg" alt="Makeup"><span>Makeup</span></a>
+      <a class="cat-card mid" routerLink="/shop/perfumes"><img [src]="perfumeImg" alt="Perfumes"><span>Perfumes</span></a>
+      <a class="cat-card" routerLink="/shop/skincare"><img [src]="skincareImg" alt="Skincare"><span>Skincare</span></a>
     </div>
     <div class="marquee" aria-hidden="true"><div class="marquee-track">
       <span>Authentic 🌸</span><span>Chosen with love 🌸</span><span>Delivered across Egypt 🌸</span><span>InstaPay &amp; Vodafone Cash 🌸</span><span>New arrivals weekly 🌸</span>
@@ -85,15 +89,15 @@ const skincareImg = 'https://images.unsplash.com/photo-1556228720-195a672e8a03?q
   <section class="section wrap" style="padding-top:26px;padding-bottom:6px">
     <div class="tiles">
       <a class="tile" routerLink="/shop/makeup"><img [src]="makeupImg" alt="Makeup">
-        <div class="cap"><span class="eyebrow" style="color:var(--pink)">Face · Lips · Eyes · Bundles</span><h3>Makeup</h3><span>Shop now →</span></div></a>
+        <div class="cap"><span class="eyebrow" style="color:var(--rose)">Face · Lips · Eyes · Bundles</span><h3>Makeup</h3><span>Shop now →</span></div></a>
       <a class="tile" routerLink="/shop/perfumes"><img [src]="perfumeImg" alt="Perfumes">
-        <div class="cap"><span class="eyebrow" style="color:var(--pink)">Floral · Musk · Oriental</span><h3>Perfumes</h3><span>Shop now →</span></div></a>
+        <div class="cap"><span class="eyebrow" style="color:var(--rose)">Floral · Musk · Oriental</span><h3>Perfumes</h3><span>Shop now →</span></div></a>
       <a class="tile" routerLink="/shop/skincare"><img [src]="skincareImg" alt="Skincare">
-        <div class="cap"><span class="eyebrow" style="color:var(--pink)">Cleanser · Serum · SPF</span><h3>Skincare</h3><span>Shop now →</span></div></a>
+        <div class="cap"><span class="eyebrow" style="color:var(--rose)">Cleanser · Serum · SPF</span><h3>Skincare</h3><span>Shop now →</span></div></a>
       <a class="tile" routerLink="/shop/offers"><img [src]="heroImg" alt="Offers">
-        <div class="cap"><span class="eyebrow" style="color:var(--pink)">Limited time</span><h3>Offers</h3><span>Shop now →</span></div></a>
+        <div class="cap"><span class="eyebrow" style="color:var(--rose)">Limited time</span><h3>Offers</h3><span>Shop now →</span></div></a>
       <a class="tile preorder-tile" routerLink="/pre-order"><img [src]="skincareImg" alt="Pre-Order">
-        <div class="cap"><span class="eyebrow" style="color:var(--pink)">Request Order</span><h3>Pre-Order</h3><span>Request Order →</span></div></a>
+        <div class="cap"><span class="eyebrow" style="color:var(--rose)">Request Order</span><h3>Pre-Order</h3><span>Request Order →</span></div></a>
     </div>
   </section>
 
