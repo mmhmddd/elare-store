@@ -96,8 +96,6 @@ const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac
         <div class="cap"><span class="eyebrow" style="color:var(--rose)">Cleanser · Serum · SPF</span><h3>Skincare</h3><span>Shop now →</span></div></a>
       <a class="tile" routerLink="/shop/offers"><img [src]="heroImg" alt="Offers">
         <div class="cap"><span class="eyebrow" style="color:var(--rose)">Limited time</span><h3>Offers</h3><span>Shop now →</span></div></a>
-      <a class="tile preorder-tile" routerLink="/pre-order"><img [src]="skincareImg" alt="Pre-Order">
-        <div class="cap"><span class="eyebrow" style="color:var(--rose)">Request Order</span><h3>Pre-Order</h3><span>Request Order →</span></div></a>
     </div>
   </section>
 
