@@ -23,7 +23,7 @@ app.use('/uploads', express.static(process.env.VERCEL ? path.join(os.tmpdir(), '
 app.get('/', (req, res) => res.json({ name: 'Elare Store API', status: 'ok' }));
 app.get('/api/health', (req, res) => {
   const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
-  res.json({ status: 'ok', db: states[mongoose.connection.readyState] || 'unknown' });
+  res.json({ status: 'ok', db: states[mongoose.connection.readyState] || 'unknown', cloudinary: Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) });
 });
 
 app.use('/api/products', require('./routes/productRoutes'));

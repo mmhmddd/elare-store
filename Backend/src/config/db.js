@@ -9,6 +9,7 @@ async function connectDB() {
   try {
     const conn = await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
     console.log(`MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
+    await require('./ensureSeed')();
     return conn;
   } catch (err) {
     // Graceful failure: the HTTP server still starts (health endpoint works),

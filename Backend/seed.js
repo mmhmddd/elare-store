@@ -336,9 +336,11 @@ async function seed() {
   console.log('Seed complete.');
 }
 
-seed().catch(async (err) => {
+if (require.main === module) seed().catch(async (err) => {
   console.error(`Seed failed: ${err.message}`);
   console.error('Is MongoDB running and MONGO_URI correct in Backend/.env?');
   await mongoose.disconnect().catch(() => {});
   process.exit(1);
 });
+
+module.exports = { products };
