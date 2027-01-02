@@ -120,7 +120,7 @@ export class CartService {
   private load(): CartItem[] { try { return JSON.parse(localStorage.getItem('elare_cart') || '[]'); } catch { return []; } }
   private save() { localStorage.setItem('elare_cart', JSON.stringify(this.items())); }
   showToast(msg: string) { this.toast.set(msg); clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => this.toast.set(''), 2600); }
-  add(p: Product, qty = 1, shadeName?: string, openDrawer = true) {
+  add(p: Product, qty = 1, shadeName?: string, openDrawer = true, source?: Event | HTMLElement) {
     const shade = p.shades?.find(s => s.name === shadeName);
     const stock = shade ? shade.stock : p.stock;
     if (!p.inStock || stock <= 0) { this.showToast('Sorry, this item is out of stock'); return; }
@@ -133,8 +133,57 @@ export class CartService {
       this.items.update(list => [...list, { productId: p._id, name: p.name, brand: p.brand, price: p.price,
         oldPrice: p.oldPrice, image: shade?.images?.[0] || p.images[0], shadeName, qty: Math.min(qty, stock), stock }]);
     }
-    this.save(); this.showToast('Added to your bag ♡');
-    if (openDrawer) this.drawerOpen.set(true);
+    this.save();
+    const flew = this.flyToBag(shade?.images?.[0] || p.images[0], source);
+    if (flew) {
+      setTimeout(() => this.showToast('Added to your bag ♡'), 620);
+      if (openDrawer) setTimeout(() => this.drawerOpen.set(true), 820);
+    } else {
+      this.showToast('Added to your bag ♡');
+      if (openDrawer) this.drawerOpen.set(true);
+    }
+  }
+
+  /** Animate a thumbnail of the added product flying into the navbar bag. Returns false when it cannot run. */
+  private flyToBag(image: string | undefined, source?: Event | HTMLElement): boolean {
+    try {
+      if (typeof document === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+      const bag = document.querySelector<HTMLElement>('[data-cart-btn]');
+      if (!bag) return false;
+      const el = source instanceof HTMLElement ? source : (source?.currentTarget as HTMLElement) || (source?.target as HTMLElement);
+      // Prefer the product photo near the clicked button; fall back to the button itself.
+      const host = el?.closest('article, .card, section, main') as HTMLElement | null;
+      const photo = host?.querySelector<HTMLImageElement>('img');
+      const from = (photo || el)?.getBoundingClientRect();
+      if (!from || !from.width) return false;
+      const to = bag.getBoundingClientRect();
+      const size = Math.min(84, Math.max(52, from.width * 0.45));
+      const ghost = document.createElement('img');
+      ghost.src = imgUrl(image);
+      ghost.alt = '';
+      ghost.setAttribute('aria-hidden', 'true');
+      Object.assign(ghost.style, {
+        position: 'fixed', zIndex: '9999', pointerEvents: 'none', objectFit: 'cover',
+        left: `${from.left + from.width / 2 - size / 2}px`, top: `${from.top + from.height / 2 - size / 2}px`,
+        width: `${size}px`, height: `${size}px`, borderRadius: '18px',
+        boxShadow: '0 18px 38px rgba(75,56,15,.35)', border: '2px solid rgba(255,253,246,.9)',
+      } as CSSStyleDeclaration);
+      document.body.appendChild(ghost);
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      const anim = ghost.animate([
+        { transform: 'translate(0,0) scale(1) rotate(0deg)', borderRadius: '18px', opacity: 1 },
+        { transform: `translate(${dx * 0.55}px, ${dy * 0.72 - 70}px) scale(.62) rotate(-6deg)`, borderRadius: '42%', opacity: 1, offset: 0.55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(.14) rotate(8deg)`, borderRadius: '50%', opacity: 0.85 },
+      ], { duration: 780, easing: 'cubic-bezier(.22,.9,.28,1)', fill: 'forwards' });
+      anim.onfinish = () => {
+        ghost.remove();
+        bag.classList.remove('bag-pop'); void bag.offsetWidth; bag.classList.add('bag-pop');
+        setTimeout(() => bag.classList.remove('bag-pop'), 600);
+      };
+      setTimeout(() => ghost.remove(), 1200);
+      return true;
+    } catch { return false; }
   }
   setQty(item: CartItem, qty: number) {
     if (qty <= 0) return this.remove(item);

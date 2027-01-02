@@ -292,7 +292,7 @@ export class ShopComponent implements OnInit, OnChanges {
           </p>
           <div style="display:flex;gap:12px;align-items:center;margin:22px 0;flex-wrap:wrap">
             <span class="qty"><button (click)="qty.set(max(1,qty()-1))">−</button><span>{{qty()}}</span><button (click)="qty.set(qty()+1)">+</button></span>
-            <button class="btn" style="flex:1;min-width:200px" [disabled]="!p()!.inStock || stock()<=0" (click)="addToBag()">
+            <button class="btn" style="flex:1;min-width:200px" [disabled]="!p()!.inStock || stock()<=0" (click)="addToBag($event)">
               {{(!p()!.inStock || stock()<=0) ? 'Out of stock' : 'Add to bag · ' + egp(p()!.price*qty())}}</button>
           </div>
           <div style="border-top:1px solid var(--line);padding-top:20px">
@@ -333,7 +333,7 @@ export class ProductComponent implements OnInit, OnChanges {
   gallery() { const s = this.selectedShade(); return s?.images?.length ? s.images : (this.p()?.images || []); }
   stock() { const s = this.selectedShade(); return s ? s.stock : (this.p()?.stock ?? 0); }
   pickShade(name: string) { this.shadeName.set(name); this.activeImg.set(0); }
-  addToBag() { if (this.p()) this.cart.add(this.p()!, this.qty(), this.shadeName()); }
+  addToBag(e?: Event) { if (this.p()) this.cart.add(this.p()!, this.qty(), this.shadeName(), true, e); }
   onErr(e: Event) { (e.target as HTMLImageElement).src = 'assets/logo.svg'; }
 }
 
