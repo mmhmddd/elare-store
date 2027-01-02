@@ -21,7 +21,7 @@ const Admin = require('./src/models/Admin');
 const Settings = require('./src/models/Settings');
 const Product = require('./src/models/Product');
 
-const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
+const img = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
 
 const products = [
   // ------------------------------ MAKEUP ------------------------------

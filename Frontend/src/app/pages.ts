@@ -6,10 +6,10 @@ import { Product, Order, egp, MAKEUP_SUBS, PERFUME_SUBS, SKINCARE_SUBS } from '.
 import { ApiService, CartService, imgUrl, apiError } from './services';
 import { ProductCardComponent, ProductSkeletonComponent, FlowerComponent, AddonsComponent, FreeBarComponent } from './shared';
 
-const heroImg = 'https://images.unsplash.com/photo-1515688594390-b649af70d282?q=80&w=1200&auto=format&fit=crop';
-const makeupImg = 'https://images.unsplash.com/photo-1631730486572-226d1f595b68?q=80&w=900&auto=format&fit=crop';
-const perfumeImg = 'https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?q=80&w=900&auto=format&fit=crop';
-const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac8?q=80&w=900&auto=format&fit=crop';
+const heroImg = 'https://images.pexels.com/photos/2417855/pexels-photo-2417855.jpeg?auto=compress&cs=tinysrgb&w=1200';
+const makeupImg = 'https://images.pexels.com/photos/7256136/pexels-photo-7256136.jpeg?auto=compress&cs=tinysrgb&w=1200';
+const perfumeImg = 'https://images.pexels.com/photos/3059609/pexels-photo-3059609.jpeg?auto=compress&cs=tinysrgb&w=1200';
+const skincareImg = 'https://images.pexels.com/photos/4938449/pexels-photo-4938449.jpeg?auto=compress&cs=tinysrgb&w=1200';
 
 @Component({
   selector: 'app-home', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, ProductSkeletonComponent, FlowerComponent],
