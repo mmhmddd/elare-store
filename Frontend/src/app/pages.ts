@@ -198,15 +198,16 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
     .mood{margin:2px 0 14px;text-align:center}
     .mood h2{font-size:clamp(24px,4.6vw,34px);margin:4px 0 2px}
     .mood p{color:var(--muted);margin:0;font-size:14px}
-    .mood-wrap{position:relative;height:196px;margin:14px -20px 4px;overflow:hidden;perspective:720px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+    .mood-wrap{position:relative;height:244px;margin:16px -20px 6px;overflow:hidden;perspective:900px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
     .mood-wrap.dragging{cursor:grabbing}
     .mood-wrap img{-webkit-user-drag:none;pointer-events:none}
-    .mood-card{position:absolute;left:50%;top:50%;width:118px;height:168px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--pink);box-shadow:0 14px 28px rgba(75,56,15,.20);font-family:inherit;cursor:pointer;will-change:transform}
-    .mood-card img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.1) contrast(1.04)}
-    .mood-card .mood-label{position:absolute;z-index:1;left:8px;bottom:8px;max-width:calc(100% - 16px);background:rgba(255,252,246,.95);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--brown);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+    .mood-card{position:absolute;left:50%;top:50%;width:150px;height:214px;padding:0;border:1px solid rgba(255,255,255,.65);border-radius:18px;overflow:hidden;background:var(--pink);box-shadow:0 18px 36px rgba(75,56,15,.22);font-family:inherit;cursor:pointer;will-change:transform;backface-visibility:hidden}
+    .mood-card::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(to top,rgba(75,56,15,.34),transparent);pointer-events:none}
+    .mood-card img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.12) contrast(1.05)}
+    .mood-card .mood-label{position:absolute;z-index:1;left:10px;bottom:10px;max-width:calc(100% - 20px);background:rgba(255,252,246,.96);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--brown);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;box-shadow:0 4px 14px rgba(75,56,15,.18)}
     .mood-card.active{outline:3px solid var(--rose);outline-offset:-3px}
     .mood-card.active .mood-label{background:var(--brown);color:var(--cream)}
-    @media(min-width:601px){.mood-wrap{height:228px}.mood-card{width:150px;height:200px;border-radius:16px}}
+    @media(min-width:601px){.mood-wrap{height:286px}.mood-card{width:182px;height:252px;border-radius:20px}.mood-card .mood-label{font-size:14px;padding:7px 14px}}
   `],
   template: `
   <section class="wrap" style="padding:38px 20px 70px">
@@ -269,17 +270,17 @@ export class ShopComponent implements OnInit, OnChanges, OnDestroy, AfterViewIni
   }
   moodOffset = signal(0); moodDragging = false;
   private moodLastX = 0; private moodMoved = 0; private moodVelocity = 0; private moodLastT = 0;
-  private moodRaf = 0; private moodResumeAt = 0; private moodSuppress = false;
+  private moodRaf = 0; private moodResumeAt = 0; private moodSuppress = false; private moodAuto = 0;
   moodLoop(){ const m=this.moodSubs(); return [...m,...m,...m]; }
-  private moodStep(){ return typeof window!=='undefined' && window.innerWidth>600 ? 168 : 132; }
+  private moodStep(){ return typeof window!=='undefined' && window.innerWidth>600 ? 200 : 166; }
   private moodX(i:number){ const n=Math.max(this.moodSubs().length,1); const step=this.moodStep(); const total=n*step; const off=((this.moodOffset()%total)+total)%total; return i*step-off-total; }
-  moodTransform(i:number){ const x=this.moodX(i); const vw=typeof window!=='undefined'?window.innerWidth:390; const norm=Math.max(-1,Math.min(1,x/(vw*0.52))); const tilt=norm*42; const scale=1-Math.abs(norm)*0.07; return `translate(-50%,-50%) translateX(${x}px) rotateY(${tilt}deg) scale(${scale})`; }
+  moodTransform(i:number){ const x=this.moodX(i); const vw=typeof window!=='undefined'?window.innerWidth:390; const norm=Math.max(-1,Math.min(1,x/(vw*0.55))); const tilt=norm*38; const scale=1-Math.abs(norm)*0.06; return `translate(-50%,-50%) translateX(${x}px) rotateY(${tilt}deg) scale(${scale})`; }
   moodZ(i:number){ return 100-Math.round(Math.abs(this.moodX(i))/10); }
-  moodDown(e:PointerEvent){ this.moodDragging=true; this.moodLastX=e.clientX; this.moodMoved=0; this.moodVelocity=0; this.moodLastT=performance.now(); this.moodResumeAt=Number.POSITIVE_INFINITY; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); }
-  moodMove(e:PointerEvent){ if(!this.moodDragging) return; const dx=e.clientX-this.moodLastX; const now=performance.now(); const dt=Math.max(now-this.moodLastT,1); this.moodLastX=e.clientX; this.moodLastT=now; this.moodMoved+=Math.abs(dx); this.moodOffset.update(v=>v-dx); this.moodVelocity=-dx/dt*16; }
-  moodUp(){ if(!this.moodDragging) return; this.moodDragging=false; this.moodSuppress=this.moodMoved>8; this.moodResumeAt=performance.now()+2200; }
+  moodDown(e:PointerEvent){ this.moodDragging=true; this.moodLastX=e.clientX; this.moodMoved=0; this.moodVelocity=0; this.moodAuto=0; this.moodLastT=performance.now(); this.moodResumeAt=Number.POSITIVE_INFINITY; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); }
+  moodMove(e:PointerEvent){ if(!this.moodDragging) return; const dx=e.clientX-this.moodLastX; const now=performance.now(); const dt=Math.max(now-this.moodLastT,8); this.moodLastX=e.clientX; this.moodLastT=now; this.moodMoved+=Math.abs(dx); this.moodOffset.update(v=>v-dx); const v=Math.max(-14,Math.min(14,-dx/dt*16)); this.moodVelocity=this.moodVelocity*0.65+v*0.35; }
+  moodUp(){ if(!this.moodDragging) return; this.moodDragging=false; this.moodSuppress=this.moodMoved>8; if(performance.now()-this.moodLastT>90 || this.moodMoved<=8) this.moodVelocity=0; this.moodResumeAt=performance.now()+4200; }
   moodPick(s:string, e:Event){ if(this.moodSuppress){ e.preventDefault(); e.stopPropagation(); this.moodSuppress=false; return; } this.setSub(this.sub()===s ? 'All' : s); }
-  private moodTick=()=>{ const now=performance.now(); if(!this.moodDragging){ if(Math.abs(this.moodVelocity)>0.05){ this.moodOffset.update(v=>v+this.moodVelocity); this.moodVelocity*=0.94; } else if(now>=this.moodResumeAt && typeof window!=='undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ this.moodOffset.update(v=>v+0.48); } } this.moodRaf=requestAnimationFrame(this.moodTick); };
+  private moodTick=()=>{ const now=performance.now(); if(!this.moodDragging){ if(Math.abs(this.moodVelocity)>0.08){ this.moodOffset.update(v=>v+this.moodVelocity); this.moodVelocity*=0.92; if(Math.abs(this.moodVelocity)<=0.08){ this.moodVelocity=0; this.moodResumeAt=Math.max(this.moodResumeAt,now+2600); } } else if(now>=this.moodResumeAt && typeof window!=='undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ this.moodAuto=Math.min(this.moodAuto+0.006,0.34); this.moodOffset.update(v=>v+this.moodAuto); } } this.moodRaf=requestAnimationFrame(this.moodTick); };
   ngAfterViewInit(){ this.moodRaf=requestAnimationFrame(this.moodTick); }
   ngOnDestroy(){ cancelAnimationFrame(this.moodRaf); }
   reset() { this.sub.set('All'); this.brand.set(''); this.search = ''; this.apply(); }
