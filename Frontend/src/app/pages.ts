@@ -201,7 +201,9 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
     .mood-wrap{position:relative;height:244px;margin:16px -20px 6px;overflow:hidden;perspective:900px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
     .mood-wrap.dragging{cursor:grabbing}
     .mood-wrap img{-webkit-user-drag:none;pointer-events:none}
-    .mood-card{position:absolute;left:50%;top:50%;width:150px;height:214px;padding:0;border:1px solid rgba(255,255,255,.65);border-radius:18px;overflow:hidden;background:var(--pink);box-shadow:0 18px 36px rgba(75,56,15,.22);font-family:inherit;cursor:pointer;will-change:transform;backface-visibility:hidden}
+    .mood-card{position:absolute;left:50%;top:50%;width:150px;height:214px;padding:0;border:1px solid rgba(255,255,255,.65);border-radius:18px;overflow:hidden;background:var(--pink);box-shadow:0 18px 36px rgba(75,56,15,.22);font-family:inherit;cursor:pointer;will-change:transform;backface-visibility:hidden;transition:none!important;animation:none!important}
+    .mood-card:active{transform:none}
+    .mood-card img{transition:none!important}
     .mood-card::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(to top,rgba(75,56,15,.34),transparent);pointer-events:none}
     .mood-card img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.12) contrast(1.05)}
     .mood-card .mood-label{position:absolute;z-index:1;left:10px;bottom:10px;max-width:calc(100% - 20px);background:rgba(255,252,246,.96);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--brown);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;box-shadow:0 4px 14px rgba(75,56,15,.18)}
@@ -218,7 +220,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
       <span class="eyebrow">Pick a mood</span>
       <h2>Shop by {{categoryLabel()}}</h2>
       <p>Pick a mood, or scroll down for every piece.</p>
-      <div class="mood-wrap" [class.dragging]="moodDragging" (pointerdown)="moodDown($event)" (pointermove)="moodMove($event)" (pointerup)="moodUp()" (pointercancel)="moodUp()">
+      <div class="mood-wrap" [class.dragging]="moodDragging" (pointerdown)="moodDown($event)" (pointermove)="moodMove($event)" (pointerup)="moodUp($event)" (pointercancel)="moodUp($event)" (lostpointercapture)="moodUp($event)" (dragstart)="$event.preventDefault()">
         @for (s of moodLoop(); let i = $index; track i) {
           <button type="button" class="mood-card" [class.active]="sub()===s" [style.transform]="moodTransform(i)" [style.z-index]="moodZ(i)" (click)="moodPick(s,$event)" [attr.aria-label]="'Filter by '+s">
             <img [src]="subImg(s)" [alt]="s" loading="lazy"><span class="mood-label">{{s}}</span>
@@ -268,7 +270,13 @@ export class ShopComponent implements OnInit, OnChanges, OnDestroy, AfterViewIni
     if (prod) return imgUrl(prod.images[0]);
     return this.category === 'perfumes' ? perfumeImg : this.category === 'skincare' ? skincareImg : makeupImg;
   }
+  // Continuous, un-normalised offset: it only ever grows/shrinks by the
+  // exact pixels dragged (plus inertia/auto drift). Normalising happens
+  // purely at render time in moodX(), so there is no edge, no snap-to-card
+  // and no alignment jump — the strip is free-flowing and loops forever.
   moodOffset = signal(0); moodDragging = false;
+  private moodPointerId: number | null = null;
+  private moodStartX = 0; private moodStartOffset = 0;
   private moodLastX = 0; private moodMoved = 0; private moodVelocity = 0; private moodLastT = 0;
   private moodRaf = 0; private moodResumeAt = 0; private moodSuppress = false; private moodAuto = 0; private moodDir = 1;
   // 7 copies of the sequence: the visible window always sits in the middle
@@ -281,11 +289,49 @@ export class ShopComponent implements OnInit, OnChanges, OnDestroy, AfterViewIni
   private moodX(i:number){ const step=this.moodStep(); const total=this.moodTotal(); return i*step-this.moodNorm(this.moodOffset())-3*total; }
   moodTransform(i:number){ const x=this.moodX(i); const vw=typeof window!=='undefined'?window.innerWidth:390; const norm=Math.max(-1,Math.min(1,x/(vw*0.55))); const tilt=norm*38; const scale=1-Math.abs(norm)*0.06; return `translate(-50%,-50%) translateX(${x}px) rotateY(${tilt}deg) scale(${scale})`; }
   moodZ(i:number){ return 100-Math.round(Math.abs(this.moodX(i))/10); }
-  moodDown(e:PointerEvent){ this.moodDragging=true; this.moodLastX=e.clientX; this.moodMoved=0; this.moodVelocity=0; this.moodAuto=0; this.moodLastT=performance.now(); this.moodResumeAt=Number.POSITIVE_INFINITY; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); }
-  moodMove(e:PointerEvent){ if(!this.moodDragging) return; const dx=e.clientX-this.moodLastX; const now=performance.now(); const dt=Math.max(now-this.moodLastT,8); this.moodLastX=e.clientX; this.moodLastT=now; this.moodMoved+=Math.abs(dx); if(dx!==0) this.moodDir=dx>0?-1:1; this.moodOffset.update(v=>this.moodNorm(v-dx)); const v=Math.max(-14,Math.min(14,-dx/dt*16)); this.moodVelocity=this.moodVelocity*0.65+v*0.35; }
-  moodUp(){ if(!this.moodDragging) return; this.moodDragging=false; this.moodSuppress=this.moodMoved>8; if(performance.now()-this.moodLastT>90 || this.moodMoved<=8) this.moodVelocity=0; this.moodResumeAt=performance.now()+4200; }
+  moodDown(e:PointerEvent){
+    // Anchor to the CURRENT offset (wherever inertia/auto left it, even
+    // mid-flight or between rapid drags) so every new drag accumulates
+    // from exactly where the strip is — nothing is lost or reset.
+    this.moodDragging=true; this.moodPointerId=e.pointerId;
+    this.moodStartX=e.clientX; this.moodStartOffset=this.moodOffset();
+    this.moodLastX=e.clientX; this.moodMoved=0; this.moodVelocity=0; this.moodAuto=0;
+    this.moodLastT=performance.now(); this.moodResumeAt=Number.POSITIVE_INFINITY;
+    try{ (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }catch{}
+  }
+  moodMove(e:PointerEvent){
+    if(!this.moodDragging || e.pointerId!==this.moodPointerId) return;
+    // Absolute anchoring: position = startOffset - total finger travel.
+    // 1:1 tracking regardless of dropped/coalesced move events, and the
+    // latest coalesced point keeps fast drags from lagging behind.
+    const pts = typeof e.getCoalescedEvents==='function' ? e.getCoalescedEvents() : [];
+    const x = pts.length ? pts[pts.length-1].clientX : e.clientX;
+    const now=performance.now(); const dt=Math.max(now-this.moodLastT,1);
+    const dx=x-this.moodLastX;
+    this.moodMoved=Math.max(this.moodMoved,Math.abs(x-this.moodStartX));
+    if(dx!==0) this.moodDir=dx>0?-1:1;
+    this.moodOffset.set(this.moodStartOffset-(x-this.moodStartX));
+    const v=Math.max(-28,Math.min(28,-dx/dt*16));
+    this.moodVelocity=this.moodVelocity*0.6+v*0.4;
+    this.moodLastX=x; this.moodLastT=now;
+  }
+  moodUp(e?:PointerEvent){
+    if(!this.moodDragging) return;
+    if(e && this.moodPointerId!==null && e.pointerId!==this.moodPointerId) return;
+    // Final position from the release point itself, so the last pixels of
+    // a fast flick are never dropped.
+    if(e && (e.type==='pointerup')) this.moodOffset.set(this.moodStartOffset-(e.clientX-this.moodStartX));
+    this.moodDragging=false; this.moodPointerId=null;
+    this.moodSuppress=this.moodMoved>8;
+    if(performance.now()-this.moodLastT>90 || this.moodMoved<=8) this.moodVelocity=0;
+    this.moodResumeAt=performance.now()+4200;
+  }
   moodPick(s:string, e:Event){ if(this.moodSuppress){ e.preventDefault(); e.stopPropagation(); this.moodSuppress=false; return; } this.setSub(this.sub()===s ? 'All' : s); }
-  private moodTick=()=>{ const now=performance.now(); if(!this.moodDragging){ if(Math.abs(this.moodVelocity)>0.08){ this.moodDir=this.moodVelocity>0?1:-1; this.moodOffset.update(v=>this.moodNorm(v+this.moodVelocity)); this.moodVelocity*=0.92; if(Math.abs(this.moodVelocity)<=0.08){ this.moodVelocity=0; this.moodResumeAt=Math.max(this.moodResumeAt,now+2600); } } else if(now>=this.moodResumeAt && typeof window!=='undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ this.moodAuto=Math.min(this.moodAuto+0.006,0.34); this.moodOffset.update(v=>this.moodNorm(v+this.moodDir*this.moodAuto)); } } this.moodRaf=requestAnimationFrame(this.moodTick); };
+  private moodTick=()=>{ const now=performance.now(); if(!this.moodDragging){ if(Math.abs(this.moodVelocity)>0.08){ this.moodDir=this.moodVelocity>0?1:-1; this.moodOffset.update(v=>v+this.moodVelocity); this.moodVelocity*=0.94; if(Math.abs(this.moodVelocity)<=0.08){ this.moodVelocity=0; this.moodResumeAt=Math.max(this.moodResumeAt,now+2600); } } else if(now>=this.moodResumeAt && typeof window!=='undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ this.moodAuto=Math.min(this.moodAuto+0.006,0.34); this.moodOffset.update(v=>v+this.moodDir*this.moodAuto); }
+    // Rebase occasionally by whole loops only — visually identical, keeps
+    // the float precise after hours of auto-drift.
+    const t=this.moodTotal(); if(Math.abs(this.moodOffset())>t*500) this.moodOffset.update(v=>v-Math.trunc(v/t)*t);
+  } this.moodRaf=requestAnimationFrame(this.moodTick); };
   ngAfterViewInit(){ this.moodRaf=requestAnimationFrame(this.moodTick); }
   ngOnDestroy(){ cancelAnimationFrame(this.moodRaf); }
   reset() { this.sub.set('All'); this.brand.set(''); this.search = ''; this.apply(); }
