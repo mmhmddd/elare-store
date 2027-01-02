@@ -203,7 +203,7 @@ export class CartDrawerComponent {
     nav.main a:hover{color:var(--rose)} nav.main a.active{border-color:var(--brown)}
     .icons{display:flex;justify-content:flex-end;gap:7px;align-items:center}header .icon-btn{width:36px;height:36px;border-radius:50%;padding:0}header .icon-btn svg{width:16px;height:16px}header .count-dot{top:-5px;right:-5px;min-width:17px;height:17px;font-size:10px}
     .bag-btn{width:40px!important;height:40px!important;border:1px solid rgba(75,56,15,.38)!important;background:#f3e9dc!important;color:var(--brown)!important;box-shadow:0 4px 12px rgba(75,56,15,.10)}.bag-btn svg{width:20px!important;height:20px!important}.bag-btn:hover{transform:translateY(-1px)}.bag-btn .count-dot{background:var(--brown);color:var(--cream);border:2px solid var(--cream);top:-6px;right:-6px}.bag-btn.bag-pop{animation:bagPop .55s var(--ease)}@keyframes bagPop{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-4deg)}65%{transform:scale(.94)}100%{transform:scale(1)}}
-    .drawer-tools{margin-top:18px;padding-top:6px}.drawer-tools h5{margin:14px 0 8px;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--rose);font-weight:600}.drawer-search{display:flex;gap:8px}.drawer-search input{flex:1;min-width:0}.drawer-search button{flex:none}.drawer-login{display:flex!important;align-items:center;gap:10px}.drawer-login svg{width:18px;height:18px;flex:none}
+    .drawer-tools{margin-top:18px;padding-top:6px}.drawer-tools h5{margin:14px 0 8px;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--rose);font-weight:600}.drawer-search{display:flex;gap:8px}.drawer-search input{flex:1;min-width:0}.drawer-search button{flex:none}.drawer-login{display:flex!important;align-items:center;gap:10px}.drawer-login svg{width:18px;height:18px;flex:none}.drawer-account-row{display:flex;align-items:stretch;gap:18px}.drawer-account-row>a{flex:1}.drawer-bag{display:flex!important;align-items:center;gap:10px}.drawer-bag svg{width:18px;height:18px;flex:none}
     .login-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;flex:none;border:1px solid var(--brown);border-radius:99px;color:var(--brown);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:transparent}
     .login-btn:hover{background:var(--brown);color:var(--cream)}
     .login-btn span{display:none}.login-btn svg{width:16px;height:16px}@media(max-width:560px){.icons{gap:6px}}
@@ -260,7 +260,6 @@ export class CartDrawerComponent {
         </div>
         <a routerLink="/shop/offers" (click)="closeMenu()">Offers</a>
         <a class="preorder-link" routerLink="/pre-order" (click)="closeMenu()">Pre-Order<small>Request Order</small></a>
-        <a routerLink="/cart" (click)="closeMenu()">Your bag ({{cart.count()}})</a>
         <div class="drawer-tools">
           <h5>Search</h5>
           <form class="drawer-search" (ngSubmit)="doSearch()">
@@ -268,7 +267,10 @@ export class CartDrawerComponent {
             <button class="btn small" type="submit" aria-label="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
           </form>
           <h5>Account</h5>
-          <a class="drawer-login" routerLink="/admin/login" (click)="closeMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.1-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>Login</a>
+          <div class="drawer-account-row">
+            <a class="drawer-login" routerLink="/admin/login" (click)="closeMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.1-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>Login</a>
+            <a class="drawer-bag" routerLink="/cart" (click)="closeMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 8.2h13.6l-1.1 10.1a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5.2 8.2Z"/><path d="M8.7 10.5V6.8a3.3 3.3 0 0 1 6.6 0v3.7"/></svg>Bag ({{cart.count()}})</a>
+          </div>
         </div>
       </nav>
 `,
