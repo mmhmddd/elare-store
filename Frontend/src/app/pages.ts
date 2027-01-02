@@ -4,7 +4,7 @@ import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Product, Order, egp, MAKEUP_SUBS, PERFUME_SUBS, SKINCARE_SUBS } from './models';
 import { ApiService, CartService, imgUrl, apiError } from './services';
-import { ProductCardComponent, FlowerComponent, AddonsComponent, FreeBarComponent } from './shared';
+import { ProductCardComponent, ProductSkeletonComponent, FlowerComponent, AddonsComponent, FreeBarComponent } from './shared';
 
 const heroImg = 'https://images.unsplash.com/photo-1515688594390-b649af70d282?q=80&w=1200&auto=format&fit=crop';
 const makeupImg = 'https://images.unsplash.com/photo-1631730486572-226d1f595b68?q=80&w=900&auto=format&fit=crop';
@@ -12,7 +12,7 @@ const perfumeImg = 'https://images.unsplash.com/photo-1595425970377-c9703cf48b6d
 const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac8?q=80&w=900&auto=format&fit=crop';
 
 @Component({
-  selector: 'app-home', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, FlowerComponent],
+  selector: 'app-home', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, ProductSkeletonComponent, FlowerComponent],
   styles: [`
     .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#f7ccd6 0%,#f9e3d9 46%,var(--cream) 100%);text-align:center}
     .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(620px 340px at 50% -8%,rgba(237,169,187,.85),transparent 65%),radial-gradient(420px 300px at 6% 30%,rgba(246,205,214,.95),transparent 70%),radial-gradient(420px 300px at 94% 30%,rgba(240,226,196,.95),transparent 70%);pointer-events:none}
@@ -57,7 +57,7 @@ const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac
     .petal:nth-of-type(2){animation-duration:9s;animation-delay:-3s}.petal:nth-of-type(3){animation-duration:8s;animation-delay:-5s}
     @keyframes petalFloat{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(16px) rotate(24deg)}}
     @media(prefers-reduced-motion:reduce){.petal,.hero-logo,.hero-logo-wrap::before,.hero-logo-wrap::after{animation:none}}
-    .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1000px;margin:0 auto}@media(min-width:760px){.tiles{grid-template-columns:repeat(5,1fr)}}@media(min-width:760px){.tiles{gap:18px}}
+    .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1000px;margin:0 auto}@media(min-width:760px){.tiles{grid-template-columns:repeat(5,1fr)}}@media(min-width:760px){.tiles{gap:18px}}
     .tile{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:3/4;display:block;box-shadow:0 18px 38px rgba(75,56,15,.16);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s}.tile:hover{transform:translateY(-5px);box-shadow:0 26px 48px rgba(75,56,15,.22)}@media(min-width:760px){.tile{aspect-ratio:4/3}}
     .tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.tile:hover img{transform:scale(1.06)}
     .tile .cap{position:absolute;inset:auto 10px 10px;padding:14px;background:rgba(255,253,246,.88);backdrop-filter:blur(12px);border-radius:18px;color:var(--brown);text-align:left}.tile .cap span:last-child{font-size:12px;font-weight:700;color:var(--rose)}.tile .cap .eyebrow{display:none}@media(min-width:760px){.tile .cap{padding:16px}.tile .cap .eyebrow{display:block}}
@@ -131,14 +131,13 @@ const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac
 
   <section class="section wrap">
     <div class="section-head"><span class="eyebrow">Loved by you <app-flower></app-flower></span><h2>Featured favourites</h2></div>
-    @if (loading()) { <p style="text-align:center;color:var(--muted)">Loading pretty things…</p> }
-    <div class="grid">@for (p of featured(); track p._id) { <app-product-card [p]="p"></app-product-card> }</div>
+    @if (loading()) { <app-product-skeleton [count]="4"></app-product-skeleton> } @else { <div class="grid">@for (p of featured(); track p._id) { <app-product-card [p]="p"></app-product-card> }</div> }
   </section>
 
   <section class="section" style="background:linear-gradient(180deg,var(--pink),var(--cream));padding-top:56px">
     <div class="wrap">
       <div class="section-head"><span class="eyebrow">Limited time</span><h2>Offers you'll love</h2></div>
-      <div class="grid">@for (p of offers(); track p._id) { <app-product-card [p]="p"></app-product-card> }</div>
+      @if (loading()) { <app-product-skeleton [count]="4"></app-product-skeleton> } @else { <div class="grid">@for (p of offers(); track p._id) { <app-product-card [p]="p"></app-product-card> }</div> }
       <div style="text-align:center;margin-top:34px"><a class="btn ghost" routerLink="/shop/offers">View all offers</a></div>
     </div>
   </section>
@@ -194,7 +193,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 }
 
 @Component({
-  selector: 'app-shop', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent],
+  selector: 'app-shop', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, ProductSkeletonComponent],
   template: `
   <section class="wrap" style="padding:38px 20px 70px">
     <p style="color:var(--muted);font-size:14px"><a routerLink="/">Home</a> &nbsp;/&nbsp; {{title()}}</p>
@@ -205,13 +204,13 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
       }
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 26px">
-      <input class="input" style="flex:1;min-width:200px" placeholder="Search products…" [(ngModel)]="search" (ngModelChange)="apply()">
-      <select class="input" style="width:auto" [(ngModel)]="sort" (ngModelChange)="apply()">
+      <input class="input" type="search" style="flex:1 1 180px;min-width:0" placeholder="Search products…" [(ngModel)]="search" (ngModelChange)="apply()">
+      <select class="input" style="flex:0 1 auto;width:auto;max-width:100%;min-width:0" [(ngModel)]="sort" (ngModelChange)="apply()">
         <option value="featured">Sort: Featured</option><option value="price-asc">Price: Low to high</option>
         <option value="price-desc">Price: High to low</option><option value="name">Name A–Z</option>
       </select>
     </div>
-    @if (loading()) { <p style="color:var(--muted)">Loading…</p> }
+    @if (loading()) { <app-product-skeleton [count]="6"></app-product-skeleton> }
     @else if (!shown().length) { <div class="empty"><h3>Nothing here yet 🌸</h3><p>Try another category or search.</p>
       <button class="btn ghost" (click)="reset()">Clear filters</button></div> }
     @else { <div class="grid">@for (p of shown(); track p._id) { <app-product-card [p]="p"></app-product-card> }</div> }

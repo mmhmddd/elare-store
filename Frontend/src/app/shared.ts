@@ -59,6 +59,30 @@ export class ProductCardComponent implements OnInit {
   quickAdd() { if (this.p.shades.length) this.router.navigate(['/product', this.p._id]); else this.cart.add(this.p); }
 }
 
+
+@Component({
+  selector: 'app-product-skeleton', standalone: true, imports: [CommonModule],
+  template: `
+  <div class="grid" aria-hidden="true">
+    @for (i of items(); track i) {
+      <div class="skeleton-card">
+        <div class="sk-ph"></div>
+        <div class="sk-body">
+          <div class="sk-line short"></div>
+          <div class="sk-line title"></div>
+          <div class="sk-line"></div>
+          <div class="sk-line price"></div>
+          <div class="sk-btn"></div>
+        </div>
+      </div>
+    }
+  </div>`,
+})
+export class ProductSkeletonComponent {
+  @Input() count = 6;
+  items() { return Array.from({ length: Math.max(1, this.count) }, (_, i) => i); }
+}
+
 @Component({
   selector: 'app-free-bar', standalone: true, imports: [CommonModule],
   template: `
@@ -165,9 +189,9 @@ export class CartDrawerComponent {
   selector: 'app-header', standalone: true, imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule, FlowerComponent],
   styles: [`
     header{position:sticky;top:0;z-index:100;background:rgba(246,244,233,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-    .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 0;gap:10px}
-    .logo img{height:62px;width:auto;display:block}
-    nav.main{display:flex;justify-content:center;gap:44px;border-top:1px solid #e9e1ca;padding:13px 0}
+    .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:6px 0;gap:8px}.logo{justify-self:center;display:flex;justify-content:center}
+    .logo img{height:48px;width:auto;display:block}
+    nav.main{display:flex;justify-content:center;gap:44px;border-top:1px solid #e9e1ca;padding:9px 0}
     .nav-item{position:relative;padding-bottom:6px;margin-bottom:-6px}
     .dropdown{position:absolute;top:100%;left:50%;transform:translate(-50%,8px);min-width:230px;background:var(--cream);border:1px solid var(--line);border-radius:14px;box-shadow:0 22px 44px rgba(75,56,15,.16);padding:14px 18px;opacity:0;visibility:hidden;transition:.22s;z-index:120;text-align:left}
     .nav-item:hover .dropdown,.nav-item:focus-within .dropdown{opacity:1;visibility:visible;transform:translate(-50%,0)}
@@ -177,15 +201,15 @@ export class CartDrawerComponent {
     .acc{border-bottom:1px solid #eee5cf}.acc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.acc-head>a{flex:1;border-bottom:0!important}.acc-arrow{width:44px;height:44px;flex:none;border:0;background:transparent;color:var(--brown);font-size:20px;display:grid;place-items:center;transition:transform .3s;border-radius:50%}.acc-arrow:hover{background:var(--pink)}.acc.open .acc-arrow{transform:rotate(180deg)}.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.25,1)}.acc.open .acc-body{grid-template-rows:1fr}.acc-inner{overflow:hidden;min-height:0}.mobile-sub{padding:2px 0 12px 14px}.mobile-sub h6{margin:10px 0 2px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--rose);font-weight:600}.mobile-sub a{font-size:13px;letter-spacing:.14em;padding:8px 0;border:0;color:#6b5a38}
     nav.main a{letter-spacing:.3em;text-transform:uppercase;font-size:13px;font-weight:500;color:var(--brown);padding-bottom:4px;border-bottom:2px solid transparent;transition:.2s}
     nav.main a:hover{color:var(--rose)} nav.main a.active{border-color:var(--brown)}
-    .icons{display:flex;justify-content:flex-end;gap:10px;align-items:center}
-    .login-btn{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border:1px solid var(--brown);border-radius:99px;color:var(--brown);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:transparent}
+    .icons{display:flex;justify-content:flex-end;gap:7px;align-items:center}header .icon-btn{width:36px;height:36px;border-radius:50%;padding:0}header .icon-btn svg{width:16px;height:16px}header .count-dot{top:-5px;right:-5px;min-width:17px;height:17px;font-size:10px}
+    .login-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;flex:none;border:1px solid var(--brown);border-radius:99px;color:var(--brown);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:transparent}
     .login-btn:hover{background:var(--brown);color:var(--cream)}
-    @media(max-width:560px){.login-btn{padding:0 10px}.login-btn span{display:none}.icons{gap:7px}}
-    .burger{display:flex;align-items:center;justify-content:center;width:46px;height:46px;background:none;border:0;font-size:26px;line-height:1;color:var(--brown);justify-self:start;padding:6px;position:relative;z-index:210;touch-action:manipulation}
+    .login-btn span{display:none}.login-btn svg{width:16px;height:16px}@media(max-width:560px){.icons{gap:6px}}
+    .burger{display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:transparent;border:1px solid var(--brown);border-radius:50%;font-size:19px;line-height:1;color:var(--brown);justify-self:start;padding:6px;position:relative;z-index:210;touch-action:manipulation}
     .searchbar{border-top:1px solid #e9e1ca;padding:14px 0}
     .scrim-menu{position:fixed;inset:0;background:rgba(75,56,15,.42);z-index:290}.mobile-menu{position:fixed;top:0;left:0;bottom:0;height:100dvh;width:min(340px,86vw);background:var(--cream);z-index:300;padding:22px 24px 30px;overflow-y:auto;transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.25,1),visibility 0s .35s;box-shadow:24px 0 50px rgba(75,56,15,.22)}.mobile-menu.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .35s cubic-bezier(.2,.8,.25,1)}.mobile-menu h4{font-family:'Playfair Display',serif;font-size:26px;margin:4px 0 14px}
-    .mobile-menu a{display:block;padding:12px 4px;letter-spacing:.28em;text-transform:uppercase;font-size:14px;border-bottom:1px solid #eee5cf}.preorder-link{background:linear-gradient(120deg,var(--pink),#fff7f8);border:1px solid #efcdd3!important;border-radius:16px;padding:16px!important;margin:10px 0}.preorder-link small{display:block;letter-spacing:.18em;font-size:10px;color:var(--rose);margin-top:5px;text-transform:uppercase}.preorder-foot small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink2);margin-top:2px}
-    @media(max-width:760px){.logo img{height:50px}}
+    .mobile-menu .icon-btn{width:36px;height:36px;border-radius:50%;padding:0}.mobile-menu a{display:block;padding:12px 4px;letter-spacing:.28em;text-transform:uppercase;font-size:14px;border-bottom:1px solid #eee5cf}.preorder-link{background:linear-gradient(120deg,var(--pink),#fff7f8);border:1px solid #efcdd3!important;border-radius:16px;padding:16px!important;margin:10px 0}.preorder-link small{display:block;letter-spacing:.18em;font-size:10px;color:var(--rose);margin-top:5px;text-transform:uppercase}.preorder-foot small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink2);margin-top:2px}
+    @media(max-width:760px){.logo img{height:42px}.bar{padding:5px 0}}
   `],
   template: `
   <header>
@@ -211,6 +235,7 @@ export class CartDrawerComponent {
       <nav id="category-menu" class="mobile-menu" [class.open]="menuOpen()" [attr.aria-hidden]="!menuOpen()" aria-label="Categories">
         <div style="display:flex;justify-content:space-between;align-items:center"><img src="assets/logo.svg" alt="Elaré" style="height:52px"><button class="icon-btn" (click)="closeMenu()" aria-label="Close menu">✕</button></div>
         <h4>Shop by category</h4>
+        <a routerLink="/shop/all" (click)="closeMenu()">Shop All</a>
         <div class="acc" [class.open]="expanded()==='makeup'">
           <div class="acc-head"><a routerLink="/shop/makeup" (click)="closeMenu()">Makeup</a>
           <button type="button" class="acc-arrow" (click)="toggleAcc('makeup')" [attr.aria-expanded]="expanded()==='makeup'" aria-label="Expand Makeup">⌄</button></div>

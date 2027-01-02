@@ -11,7 +11,7 @@ h1,h2,h3,.serif{font-family:'Playfair Display',Georgia,serif;font-weight:500;col
 .btn.ghost{background:transparent;color:var(--brown)}.btn.ghost:hover{background:var(--pink)}
 .btn.pink{background:var(--pink2);border-color:var(--pink2);color:var(--brown)}.btn.pink:hover{background:var(--pink)}
 .btn.small{padding:9px 18px;font-size:11px}.btn.block{width:100%}
-.input,select.input,textarea.input{width:100%;padding:13px 15px;border:1px solid var(--line);background:var(--white);font-family:inherit;font-size:15px;color:var(--ink);border-radius:10px;outline:none;transition:.2s}
+.input,select.input,textarea.input{width:100%;padding:13px 15px;border:1px solid var(--line);background:var(--white);font-family:inherit;font-size:16px;color:var(--ink);border-radius:10px;outline:none;transition:.2s}
 .input:focus{border-color:var(--pink2);box-shadow:0 0 0 3px var(--pink)}
 label.lbl{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;font-weight:500}
 .field{margin-bottom:16px}.err{color:var(--err);font-size:13px;margin-top:4px}
@@ -19,9 +19,9 @@ label.lbl{display:block;font-size:11px;letter-spacing:.18em;text-transform:upper
 .banner.error{background:#fbe9ea;border:1px solid #efc3c8;color:var(--err)}
 .banner.ok{background:#e9f4ec;border:1px solid #c4e0cc;color:var(--ok)}
 .banner.info{background:var(--pink);border:1px solid var(--pink2);color:var(--brown)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;align-items:stretch}app-product-card{display:flex;height:100%}
-@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr);gap:26px}}
-@media(min-width:1080px){.grid{grid-template-columns:repeat(4,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch;width:100%;max-width:100%}app-product-card{display:flex;height:100%;min-width:0;width:100%;max-width:100%}.grid>*{min-width:0;max-width:100%}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}}
+@media(min-width:1080px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{background:var(--white);border:1px solid #eee5cf;border-radius:18px;overflow:hidden;transition:.3s;display:flex;flex-direction:column;height:100%;width:100%}
 .card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(75,56,15,.14)}
 .card .ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:linear-gradient(150deg,var(--pink),var(--cream2))}
@@ -125,3 +125,30 @@ img{transition:opacity .5s var(--ease),transform .7s var(--ease),filter .5s var(
 .grid>*:nth-child(2){animation-delay:.05s}.grid>*:nth-child(3){animation-delay:.1s}.grid>*:nth-child(4){animation-delay:.15s}
 .grid>*:nth-child(5){animation-delay:.2s}.grid>*:nth-child(6){animation-delay:.25s}.grid>*:nth-child(7){animation-delay:.3s}.grid>*:nth-child(8){animation-delay:.35s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+
+/* Mobile zoom / overflow guard: 16px controls stop iOS focus auto-zoom;
+   minmax(0,1fr) above stops intrinsic image width widening grid tracks. */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body,a,button,input,select,textarea,label{touch-action:manipulation}
+input,select,textarea{font-size:16px}
+.card,.product-card{min-width:0;max-width:100%;overflow:hidden}
+.card .ph img,.product-card .ph img{display:block;max-width:100%}
+@media(hover:none),(pointer:coarse){
+  .card:hover,.product-card:hover,.tile:hover,.cat-card:hover{transform:none;box-shadow:0 6px 22px rgba(75,56,15,.07)}
+  .card:hover .ph img,.product-card:hover .ph img,.tile:hover img,.cat-card:hover img{transform:none}
+  .card:hover .ph img.alt{opacity:0}
+  a:active,button:active{transform:none}
+}
+/* Transparent skeleton product cards while products load */
+.skeleton-card{position:relative;min-width:0;width:100%;height:100%;border:1px solid rgba(183,110,121,.22);border-radius:24px;background:rgba(255,253,246,.48);box-shadow:0 6px 22px rgba(75,56,15,.05);overflow:hidden}
+.skeleton-card .sk-ph{margin:10px 10px 0;border-radius:17px;aspect-ratio:4/4.6;background:rgba(246,205,214,.38)}
+.skeleton-card .sk-body{padding:15px 17px 17px;display:flex;flex-direction:column;gap:10px}
+.skeleton-card .sk-line{height:12px;border-radius:999px;background:rgba(183,110,121,.20)}
+.skeleton-card .sk-line.short{width:46%}.skeleton-card .sk-line.title{height:18px;width:82%}.skeleton-card .sk-line.price{width:38%}
+.skeleton-card .sk-btn{height:42px;border-radius:999px;background:rgba(75,56,15,.16);margin-top:4px}
+.skeleton-card .sk-ph,.skeleton-card .sk-line,.skeleton-card .sk-btn{position:relative;overflow:hidden}
+.skeleton-card .sk-ph::after,.skeleton-card .sk-line::after,.skeleton-card .sk-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.72) 50%,transparent 80%);transform:translateX(-100%);animation:skShimmer 1.35s ease-in-out infinite}
+@keyframes skShimmer{to{transform:translateX(100%)}}
+@media(max-width:640px){.skeleton-card{border-radius:20px}.skeleton-card .sk-ph{margin:7px 7px 0;border-radius:14px}.skeleton-card .sk-body{padding:12px 13px 14px}}
+@media(prefers-reduced-motion:reduce){.skeleton-card .sk-ph::after,.skeleton-card .sk-line::after,.skeleton-card .sk-btn::after{animation:none}}
