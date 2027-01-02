@@ -1,6 +1,6 @@
-import { Component, HostListener, Input, OnInit, signal } from '@angular/core';
+import { Component, Input, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Product, egp, MAKEUP_SUBS, PERFUME_SUBS, SKINCARE_SUBS } from './models';
 import { ApiService, CartService, imgUrl } from './services';
@@ -188,10 +188,7 @@ export class CartDrawerComponent {
 @Component({
   selector: 'app-header', standalone: true, imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule, FlowerComponent],
   styles: [`
-    header{position:sticky;top:0;z-index:100;background:rgba(248,241,220,.88);backdrop-filter:blur(14px) saturate(1.08);-webkit-backdrop-filter:blur(14px) saturate(1.08);border-bottom:1px solid rgba(217,198,156,.55);transition:border-color .45s ease}
-    header::before{content:"";position:absolute;inset:0;background:radial-gradient(620px 220px at 50% -60%,rgba(237,169,187,.9),transparent 65%),linear-gradient(180deg,#f4bfcf 0%,#f7ccd6 72%,#f7ccd6 100%);opacity:0;transition:opacity .45s ease;pointer-events:none}
-    header.over-hero{border-bottom-color:transparent}
-    header.over-hero::before{opacity:1}
+    header{position:sticky;top:0;z-index:100;background:rgba(248,241,220,.88);backdrop-filter:blur(14px) saturate(1.08);-webkit-backdrop-filter:blur(14px) saturate(1.08);border-bottom:1px solid rgba(217,198,156,.55)}
     header .wrap{position:relative;z-index:1}
     .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:6px 0;gap:8px}.logo{justify-self:center;display:flex;justify-content:center}
     .logo img{height:48px;width:auto;display:block}
@@ -218,7 +215,7 @@ export class CartDrawerComponent {
     @media(max-width:760px){.logo img{height:42px}.bar{padding:5px 0}}
   `],
   template: `
-  <header [class.over-hero]="overHero()">
+  <header>
     <div class="wrap">
       <div class="bar">
         <div><button type="button" class="burger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="category-menu" aria-label="Open categories menu">☰</button></div>
@@ -280,20 +277,11 @@ export class CartDrawerComponent {
 `,
 })
 export class HeaderComponent implements OnInit {
-  menuOpen = signal(false); expanded = signal<string|null>(null); q = ''; overHero = signal(false);
+  menuOpen = signal(false); expanded = signal<string|null>(null); q = '';
   makeupSubs = MAKEUP_SUBS; perfumeSubs = PERFUME_SUBS; skincareSubs = SKINCARE_SUBS;
   makeupBrands = signal<string[]>([]); perfumeBrands = signal<string[]>([]); skincareBrands = signal<string[]>([]);
   constructor(public cart: CartService, private router: Router, private api: ApiService) {}
-  @HostListener('window:scroll') @HostListener('window:resize') onScroll() { this.checkHero(); }
-  checkHero() {
-    const hero = document.querySelector('.hero');
-    if (!hero) { this.overHero.set(false); return; }
-    const r = hero.getBoundingClientRect();
-    this.overHero.set(r.bottom > 72 && r.top < window.innerHeight);
-  }
   ngOnInit() {
-    this.router.events.subscribe(e => { if (e instanceof NavigationEnd) setTimeout(() => this.checkHero(), 60); });
-    setTimeout(() => this.checkHero(), 60);
     this.api.getProducts({}).subscribe(list => {
       const brands = (cat: string) => [...new Set(list.filter(p => p.category === cat).map(p => p.brand))].sort();
       this.makeupBrands.set(brands('makeup')); this.perfumeBrands.set(brands('perfumes')); this.skincareBrands.set(brands('skincare'));
