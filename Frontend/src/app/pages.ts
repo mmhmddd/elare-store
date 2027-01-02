@@ -195,21 +195,18 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 @Component({
   selector: 'app-shop', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, ProductSkeletonComponent],
   styles: [`
-    .mood{margin:2px 0 8px;text-align:center}
+    .mood{margin:2px 0 14px;text-align:center}
     .mood h2{font-size:clamp(24px,4.6vw,34px);margin:4px 0 2px}
     .mood p{color:var(--muted);margin:0;font-size:14px}
-    .mood-wrap{overflow:hidden;padding:6px 0 30px;perspective:1250px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+    .mood-wrap{position:relative;height:196px;margin:14px -20px 4px;overflow:hidden;perspective:720px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
     .mood-wrap.dragging{cursor:grabbing}
     .mood-wrap img{-webkit-user-drag:none;pointer-events:none}
-    .mood-ring{position:relative;width:168px;height:224px;margin:30px auto 6px;transform-style:preserve-3d;will-change:transform}
-    .mood-card{position:absolute;inset:0;padding:0;border:0;border-radius:22px;overflow:hidden;background:var(--pink);box-shadow:0 24px 44px rgba(75,56,15,.26);backface-visibility:hidden;font-family:inherit;cursor:pointer}
-    .mood-card img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.12) contrast(1.05)}
-    .mood-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 46%,rgba(59,39,8,.52))}
-    .mood-card .mood-label{position:absolute;z-index:1;left:10px;right:10px;bottom:10px;background:rgba(246,244,233,.94);border-radius:999px;padding:7px 10px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--brown);white-space:nowrap}
+    .mood-card{position:absolute;left:50%;top:50%;width:118px;height:168px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--pink);box-shadow:0 14px 28px rgba(75,56,15,.20);font-family:inherit;cursor:pointer;will-change:transform}
+    .mood-card img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.1) contrast(1.04)}
+    .mood-card .mood-label{position:absolute;z-index:1;left:8px;bottom:8px;max-width:calc(100% - 16px);background:rgba(255,252,246,.95);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--brown);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
     .mood-card.active{outline:3px solid var(--rose);outline-offset:-3px}
     .mood-card.active .mood-label{background:var(--brown);color:var(--cream)}
-    @media(max-width:600px){.mood-ring{width:140px;height:192px;margin-top:24px}}
-    @media(prefers-reduced-motion:reduce){.mood-ring{transition:none}}
+    @media(min-width:601px){.mood-wrap{height:228px}.mood-card{width:150px;height:200px;border-radius:16px}}
   `],
   template: `
   <section class="wrap" style="padding:38px 20px 70px">
@@ -219,15 +216,13 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
     <div class="mood">
       <span class="eyebrow">Pick a mood</span>
       <h2>Shop by {{categoryLabel()}}</h2>
-      <p>Drag to spin, tap a card to filter.</p>
+      <p>Pick a mood, or scroll down for every piece.</p>
       <div class="mood-wrap" [class.dragging]="moodDragging" (pointerdown)="moodDown($event)" (pointermove)="moodMove($event)" (pointerup)="moodUp()" (pointercancel)="moodUp()" (pointerleave)="moodUp()">
-        <div class="mood-ring" [style.transform]="moodStyle()">
-          @for (s of moodSubs(); let i = $index; track s) {
-            <button type="button" class="mood-card" [class.active]="sub()===s" [style.transform]="moodTransform(i)" (click)="moodPick(s,$event)" [attr.aria-label]="'Filter by '+s">
-              <img [src]="subImg(s)" [alt]="s" loading="lazy"><span class="mood-label">{{s}}</span>
-            </button>
-          }
-        </div>
+        @for (s of moodLoop(); let i = $index; track i) {
+          <button type="button" class="mood-card" [class.active]="sub()===s" [style.transform]="moodTransform(i)" [style.z-index]="moodZ(i)" (click)="moodPick(s,$event)" [attr.aria-label]="'Filter by '+s">
+            <img [src]="subImg(s)" [alt]="s" loading="lazy"><span class="mood-label">{{s}}</span>
+          </button>
+        }
       </div>
     </div>
     }
@@ -272,16 +267,19 @@ export class ShopComponent implements OnInit, OnChanges, OnDestroy, AfterViewIni
     if (prod) return imgUrl(prod.images[0]);
     return this.category === 'perfumes' ? perfumeImg : this.category === 'skincare' ? skincareImg : makeupImg;
   }
-  moodRotation = signal(0); moodDragging = false;
+  moodOffset = signal(0); moodDragging = false;
   private moodLastX = 0; private moodMoved = 0; private moodVelocity = 0; private moodLastT = 0;
   private moodRaf = 0; private moodResumeAt = 0; private moodSuppress = false;
-  moodStyle(){ return `rotateX(-7deg) rotateY(${this.moodRotation()}deg)`; }
-  moodTransform(i:number){ const n=Math.max(this.moodSubs().length,1); const mobile = typeof window!=='undefined' && window.innerWidth<600; const r = mobile ? Math.max(150, n*38) : Math.max(210, n*52); return `rotateY(${i*360/n}deg) translateZ(${r}px)`; }
+  moodLoop(){ const m=this.moodSubs(); return [...m,...m,...m]; }
+  private moodStep(){ return typeof window!=='undefined' && window.innerWidth>600 ? 168 : 132; }
+  private moodX(i:number){ const n=Math.max(this.moodSubs().length,1); const step=this.moodStep(); const total=n*step; const off=((this.moodOffset()%total)+total)%total; return i*step-off-total; }
+  moodTransform(i:number){ const x=this.moodX(i); const vw=typeof window!=='undefined'?window.innerWidth:390; const norm=Math.max(-1,Math.min(1,x/(vw*0.52))); const tilt=norm*42; const scale=1-Math.abs(norm)*0.07; return `translate(-50%,-50%) translateX(${x}px) rotateY(${tilt}deg) scale(${scale})`; }
+  moodZ(i:number){ return 100-Math.round(Math.abs(this.moodX(i))/10); }
   moodDown(e:PointerEvent){ this.moodDragging=true; this.moodLastX=e.clientX; this.moodMoved=0; this.moodVelocity=0; this.moodLastT=performance.now(); this.moodResumeAt=Number.POSITIVE_INFINITY; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); }
-  moodMove(e:PointerEvent){ if(!this.moodDragging) return; const dx=e.clientX-this.moodLastX; const now=performance.now(); const dt=Math.max(now-this.moodLastT,1); this.moodLastX=e.clientX; this.moodLastT=now; this.moodMoved+=Math.abs(dx); const deg=dx*0.38; this.moodRotation.update(v=>v+deg); this.moodVelocity=deg/dt*16; }
-  moodUp(){ if(!this.moodDragging) return; this.moodDragging=false; this.moodSuppress=this.moodMoved>8; this.moodResumeAt=performance.now()+2800; }
+  moodMove(e:PointerEvent){ if(!this.moodDragging) return; const dx=e.clientX-this.moodLastX; const now=performance.now(); const dt=Math.max(now-this.moodLastT,1); this.moodLastX=e.clientX; this.moodLastT=now; this.moodMoved+=Math.abs(dx); this.moodOffset.update(v=>v-dx); this.moodVelocity=-dx/dt*16; }
+  moodUp(){ if(!this.moodDragging) return; this.moodDragging=false; this.moodSuppress=this.moodMoved>8; this.moodResumeAt=performance.now()+2200; }
   moodPick(s:string, e:Event){ if(this.moodSuppress){ e.preventDefault(); e.stopPropagation(); this.moodSuppress=false; return; } this.setSub(this.sub()===s ? 'All' : s); }
-  private moodTick=()=>{ const now=performance.now(); if(!this.moodDragging){ if(Math.abs(this.moodVelocity)>0.02){ this.moodRotation.update(v=>v+this.moodVelocity); this.moodVelocity*=0.95; } else if(now>=this.moodResumeAt && typeof window!=='undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ this.moodRotation.update(v=>v-0.16); } } this.moodRaf=requestAnimationFrame(this.moodTick); };
+  private moodTick=()=>{ const now=performance.now(); if(!this.moodDragging){ if(Math.abs(this.moodVelocity)>0.05){ this.moodOffset.update(v=>v+this.moodVelocity); this.moodVelocity*=0.94; } else if(now>=this.moodResumeAt && typeof window!=='undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ this.moodOffset.update(v=>v+0.48); } } this.moodRaf=requestAnimationFrame(this.moodTick); };
   ngAfterViewInit(){ this.moodRaf=requestAnimationFrame(this.moodTick); }
   ngOnDestroy(){ cancelAnimationFrame(this.moodRaf); }
   reset() { this.sub.set('All'); this.brand.set(''); this.search = ''; this.apply(); }
