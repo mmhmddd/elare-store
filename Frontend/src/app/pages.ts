@@ -152,7 +152,7 @@ const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac
     <div class="perks" style="margin-top:26px">
       <div class="perk"><div style="font-size:26px">🌸</div><strong>Authentic</strong><p style="color:var(--muted);font-size:14px;margin:4px 0 0">Original products, always</p></div>
       <div class="perk"><div style="font-size:26px">🚚</div><strong>Fast delivery</strong><p style="color:var(--muted);font-size:14px;margin:4px 0 0">Across Egypt, free over {{egp(api.settings().freeDeliveryThreshold)}}</p></div>
-      <div class="perk"><div style="font-size:26px">↩️</div><strong>7-day returns</strong><p style="color:var(--muted);font-size:14px;margin:4px 0 0">On unopened items</p></div>
+      <div class="perk"><div style="font-size:26px">🎀</div><strong>Carefully packed</strong><p style="color:var(--muted);font-size:14px;margin:4px 0 0">Prepared with love</p></div>
       <div class="perk"><div style="font-size:26px">💗</div><strong>Easy payment</strong><p style="color:var(--muted);font-size:14px;margin:4px 0 0">InstaPay & Vodafone Cash</p></div>
     </div>
   </section>
@@ -298,7 +298,7 @@ export class ShopComponent implements OnInit, OnChanges {
           <div style="border-top:1px solid var(--line);padding-top:20px">
             <h3 style="font-size:20px;margin-bottom:8px">About this product <app-flower></app-flower></h3>
             <p style="color:#6b5a38">{{p()!.description}}</p>
-            <p style="color:var(--muted);font-size:14px">Authentic · 7-day returns on unopened items · Free delivery over {{egp(api.settings().freeDeliveryThreshold)}}</p>
+            <p style="color:var(--muted);font-size:14px">Authentic · Free delivery over {{egp(api.settings().freeDeliveryThreshold)}}</p>
           </div>
         </div>
       </div>
@@ -572,7 +572,10 @@ export class CheckoutComponent {
   <section class="wrap" style="padding:44px 20px 80px;max-width:780px">
     <span class="eyebrow">Help</span>
     <h1 style="font-size:clamp(34px,6vw,50px);margin:10px 0 24px">{{content().title}}</h1>
-    @for (para of content().body; track para) { <p style="color:#6b5a38;font-size:17px">{{para}}</p> }
+    @for (para of content().body; track para) {
+      @if (para.startsWith('## ')) { <h2 style="font-size:26px;margin:30px 0 8px">{{para.slice(3)}}</h2> }
+      @else { <p style="color:#6b5a38;font-size:17px">{{para}}</p> }
+    }
     <p style="margin-top:28px"><a class="btn ghost" routerLink="/shop/all">Continue shopping</a></p>
   </section>`,
 })
@@ -590,10 +593,20 @@ export class InfoComponent {
         `We deliver across Egypt. Shipping is ${egp(s.shippingFee)}, and free on orders over ${egp(s.freeDeliveryThreshold)}.`,
         'Orders are confirmed after we verify your InstaPay or Vodafone Cash payment screenshot, then prepared with love and handed to the courier.',
         'Delivery times vary by city; we will contact you on your phone number with updates.'] },
-      returns: { title: 'Returns', body: [
-        'Changed your mind? Unopened items can be returned within 7 days of delivery.',
-        'For hygiene reasons, opened makeup and perfume items cannot be returned unless they arrived damaged or incorrect.',
-        'To start a return, message us on Instagram @elare.eg with your order number and a photo of the item.'] },
+      'privacy-policy': { title: 'Privacy Policy', body: [
+        'Your privacy matters to us. This page explains, in simple words, what information we collect when you shop with Elaré and how we use it.',
+        '## Information we collect',
+        'When you place an order or a pre-order, we may collect your name, phone number, city and delivery address, the products you ordered, and the payment screenshot you upload to confirm your InstaPay or Vodafone Cash payment.',
+        '## How we use it',
+        'We use this information only to confirm and prepare your order, arrange delivery, contact you about your order, and answer your questions. We do not sell your personal information.',
+        'To complete your delivery, the courier may receive the name, phone number and address needed to bring your order to you.',
+        '## Your bag and wishlist',
+        'Your shopping bag and wishlist are saved in your own browser so they are still there when you come back. They are not used to identify you.',
+        '## Returns and exchanges',
+        'For hygiene and product-safety reasons, we are unable to accept returns or exchanges once an order has been received or a product has been opened. Please take a moment to check your order details, shade and size before confirming, and message us before ordering if you would like help choosing.',
+        'If something looks wrong with your order, please contact us as soon as you receive it and we will be happy to look into it with you.',
+        '## Contact',
+        'For any privacy question, message us on Instagram @elare.eg or TikTok @elare.eg. We may update this page from time to time, and the latest version will always be available here.'] },
     };
     return pages[this.page] || pages['contact'];
   }

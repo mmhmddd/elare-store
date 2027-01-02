@@ -172,7 +172,7 @@ export class AddonsComponent implements OnInit {
           <div style="display:flex;justify-content:space-between;font-size:18px;margin-bottom:4px"><span>Subtotal</span><strong>{{egp(cart.subtotal())}}</strong></div>
           <p style="color:var(--muted);font-size:13px;margin:0 0 14px">Shipping calculated at checkout · InstaPay / Vodafone Cash</p>
           <a class="btn block" routerLink="/checkout" (click)="close()">Checkout · {{egp(cart.subtotal())}}</a>
-          <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px">Authentic &nbsp;·&nbsp; 7-day returns &nbsp;·&nbsp; Secure checkout</div>
+          <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px">Authentic &nbsp;·&nbsp; Secure checkout</div>
         </div>
       }
     </aside>
@@ -322,7 +322,7 @@ export class HeaderComponent implements OnInit {
       <div><h4>Help</h4>
         <a class="fl" routerLink="/help/contact">Contact</a>
         <a class="fl" routerLink="/help/shipping">Shipping</a>
-        <a class="fl" routerLink="/help/returns">Returns</a>
+        <a class="fl" routerLink="/help/privacy-policy">Privacy Policy</a>
         <a class="fl" routerLink="/admin/login">Admin</a>
       </div>
       <div><h4>New arrivals and offers, first.</h4>
@@ -334,7 +334,7 @@ export class HeaderComponent implements OnInit {
       </div>
     </div>
     <div style="border-top:1px solid #5d4a22;padding:18px 0;text-align:center;font-size:13px;opacity:.8">
-      © {{year}} Elaré 🌸 · Authentic · 7-day returns · Secure checkout</div>
+      © {{year}} Elaré 🌸 · Authentic · Secure checkout</div>
   </footer>`,
 })
 export class FooterComponent {
