@@ -81,9 +81,9 @@ const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac
     <svg class="petal" style="top:46%;left:2%" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/></svg>
     <div class="wrap hero-in">
       <div class="hero-logo-wrap"><img class="hero-logo" src="assets/logo.svg" alt="Elaré"></div>
-      <p class="hero-tag fade-up">Soft beauty, <em>made to bloom.</em></p>
+      <p class="hero-tag fade-up">Beauty, <em>chosen with care.</em></p>
       <div class="hero-orn" aria-hidden="true"><app-flower></app-flower></div>
-      <p class="hero-sub fade-up">Pretty, feminine makeup, fragrances and skincare — chosen with love, just for you. 🌸</p>
+      <p class="hero-sub fade-up">Original makeup, fragrances and skincare — chosen with care, for you or as a gift. 🌸</p>
       <div class="hero-ctas fade-up">
         <a class="btn" routerLink="/shop/all">Shop all</a>
         <a class="btn ghost" routerLink="/shop/offers">Today's offers</a>
@@ -146,7 +146,7 @@ const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac
     <div class="story">
       <img src="assets/logo.svg" alt="Elaré" style="height:84px">
       <h2 style="font-size:clamp(26px,4vw,38px);margin:14px 0">Our story</h2>
-      <p style="max-width:640px;margin:0 auto;color:#6b5a38">Elaré began with a simple idea: beauty should feel soft, feminine and joyful. Every product in our little shop is chosen the way we'd choose it for ourselves — pretty packaging, honest quality, and shades that make you feel like you, only more radiant. 🌸</p>
+      <p style="max-width:640px;margin:0 auto;color:#6b5a38">Elaré began with a simple idea: beauty should feel soft, simple and joyful. Every product in our little shop is chosen the way we'd choose it for ourselves — pretty packaging, honest quality, and shades that make you feel like you, only more radiant. 🌸</p>
       <p style="margin-top:16px"><a class="link-u" href="https://www.instagram.com/elare.eg" target="_blank" rel="noopener">Follow &#64;elare.eg on Instagram</a></p>
     </div>
     <div class="perks" style="margin-top:26px">
@@ -194,10 +194,43 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 
 @Component({
   selector: 'app-shop', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, ProductSkeletonComponent],
+  styles: [`
+    .mood{margin:2px 0 8px;text-align:center}
+    .mood h2{font-size:clamp(24px,4.6vw,34px);margin:4px 0 2px}
+    .mood p{color:var(--muted);margin:0;font-size:14px}
+    .mood-wrap{overflow:hidden;padding:6px 0 30px;perspective:1250px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+    .mood-wrap.dragging{cursor:grabbing}
+    .mood-wrap img{-webkit-user-drag:none;pointer-events:none}
+    .mood-ring{position:relative;width:168px;height:224px;margin:30px auto 6px;transform-style:preserve-3d;will-change:transform}
+    .mood-card{position:absolute;inset:0;padding:0;border:0;border-radius:22px;overflow:hidden;background:var(--pink);box-shadow:0 24px 44px rgba(75,56,15,.26);backface-visibility:hidden;font-family:inherit;cursor:pointer}
+    .mood-card img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.12) contrast(1.05)}
+    .mood-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 46%,rgba(59,39,8,.52))}
+    .mood-card .mood-label{position:absolute;z-index:1;left:10px;right:10px;bottom:10px;background:rgba(246,244,233,.94);border-radius:999px;padding:7px 10px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--brown);white-space:nowrap}
+    .mood-card.active{outline:3px solid var(--rose);outline-offset:-3px}
+    .mood-card.active .mood-label{background:var(--brown);color:var(--cream)}
+    @media(max-width:600px){.mood-ring{width:140px;height:192px;margin-top:24px}}
+    @media(prefers-reduced-motion:reduce){.mood-ring{transition:none}}
+  `],
   template: `
   <section class="wrap" style="padding:38px 20px 70px">
     <p style="color:var(--muted);font-size:14px"><a routerLink="/">Home</a> &nbsp;/&nbsp; {{title()}}</p>
     <h1 style="font-size:clamp(36px,6vw,56px);margin:8px 0 26px">{{brand() || title()}}</h1>@if(brand()){<p style="color:var(--muted);margin:-16px 0 20px">{{title()}} by {{brand()}} · <button class="link-u" (click)="reset()">clear</button></p>}
+    @if (isCategory()) {
+    <div class="mood">
+      <span class="eyebrow">Pick a mood</span>
+      <h2>Shop by {{categoryLabel()}}</h2>
+      <p>Drag to spin, tap a card to filter.</p>
+      <div class="mood-wrap" [class.dragging]="moodDragging" (pointerdown)="moodDown($event)" (pointermove)="moodMove($event)" (pointerup)="moodUp()" (pointercancel)="moodUp()" (pointerleave)="moodUp()">
+        <div class="mood-ring" [style.transform]="moodStyle()">
+          @for (s of moodSubs(); let i = $index; track s) {
+            <button type="button" class="mood-card" [class.active]="sub()===s" [style.transform]="moodTransform(i)" (click)="moodPick(s,$event)" [attr.aria-label]="'Filter by '+s">
+              <img [src]="subImg(s)" [alt]="s" loading="lazy"><span class="mood-label">{{s}}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+    }
     <div class="chips">
       @for (s of subs(); track s) {
         <button class="chip" [class.active]="sub()===s" (click)="setSub(s)">{{s}}</button>
@@ -216,7 +249,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
     @else { <div class="grid">@for (p of shown(); track p._id) { <app-product-card [p]="p"></app-product-card> }</div> }
   </section>`,
 })
-export class ShopComponent implements OnInit, OnChanges {
+export class ShopComponent implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   @Input() category = 'makeup';
   all = signal<Product[]>([]); shown = signal<Product[]>([]); loading = signal(true);
   sub = signal('All'); brand = signal(''); search = ''; sort = 'featured';
@@ -231,6 +264,26 @@ export class ShopComponent implements OnInit, OnChanges {
     this.api.getProducts(q).subscribe(l => { this.all.set(l); this.loading.set(false); this.apply(); });
   }
   setSub(s: string) { this.sub.set(s); this.apply(); }
+  isCategory() { return ['makeup','perfumes','skincare'].includes(this.category); }
+  categoryLabel() { return ({ makeup: 'makeup mood', perfumes: 'scent mood', skincare: 'skin mood' } as any)[this.category] || 'mood'; }
+  moodSubs() { return this.subs().filter(s => s !== 'All'); }
+  subImg(s: string) {
+    const prod = this.all().find(p => p.subcategory === s && p.images?.[0]);
+    if (prod) return imgUrl(prod.images[0]);
+    return this.category === 'perfumes' ? perfumeImg : this.category === 'skincare' ? skincareImg : makeupImg;
+  }
+  moodRotation = signal(0); moodDragging = false;
+  private moodLastX = 0; private moodMoved = 0; private moodVelocity = 0; private moodLastT = 0;
+  private moodRaf = 0; private moodResumeAt = 0; private moodSuppress = false;
+  moodStyle(){ return `rotateX(-7deg) rotateY(${this.moodRotation()}deg)`; }
+  moodTransform(i:number){ const n=Math.max(this.moodSubs().length,1); const mobile = typeof window!=='undefined' && window.innerWidth<600; const r = mobile ? Math.max(150, n*38) : Math.max(210, n*52); return `rotateY(${i*360/n}deg) translateZ(${r}px)`; }
+  moodDown(e:PointerEvent){ this.moodDragging=true; this.moodLastX=e.clientX; this.moodMoved=0; this.moodVelocity=0; this.moodLastT=performance.now(); this.moodResumeAt=Number.POSITIVE_INFINITY; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); }
+  moodMove(e:PointerEvent){ if(!this.moodDragging) return; const dx=e.clientX-this.moodLastX; const now=performance.now(); const dt=Math.max(now-this.moodLastT,1); this.moodLastX=e.clientX; this.moodLastT=now; this.moodMoved+=Math.abs(dx); const deg=dx*0.38; this.moodRotation.update(v=>v+deg); this.moodVelocity=deg/dt*16; }
+  moodUp(){ if(!this.moodDragging) return; this.moodDragging=false; this.moodSuppress=this.moodMoved>8; this.moodResumeAt=performance.now()+2800; }
+  moodPick(s:string, e:Event){ if(this.moodSuppress){ e.preventDefault(); e.stopPropagation(); this.moodSuppress=false; return; } this.setSub(this.sub()===s ? 'All' : s); }
+  private moodTick=()=>{ const now=performance.now(); if(!this.moodDragging){ if(Math.abs(this.moodVelocity)>0.02){ this.moodRotation.update(v=>v+this.moodVelocity); this.moodVelocity*=0.95; } else if(now>=this.moodResumeAt && typeof window!=='undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ this.moodRotation.update(v=>v-0.16); } } this.moodRaf=requestAnimationFrame(this.moodTick); };
+  ngAfterViewInit(){ this.moodRaf=requestAnimationFrame(this.moodTick); }
+  ngOnDestroy(){ cancelAnimationFrame(this.moodRaf); }
   reset() { this.sub.set('All'); this.brand.set(''); this.search = ''; this.apply(); }
   apply() {
     let l = this.all().filter(p =>

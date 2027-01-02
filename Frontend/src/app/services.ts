@@ -137,10 +137,8 @@ export class CartService {
     const flew = this.flyToBag(shade?.images?.[0] || p.images[0], source);
     if (flew) {
       setTimeout(() => this.showToast('Added to your bag ♡'), 620);
-      if (openDrawer) setTimeout(() => this.drawerOpen.set(true), 820);
     } else {
       this.showToast('Added to your bag ♡');
-      if (openDrawer) this.drawerOpen.set(true);
     }
   }
 

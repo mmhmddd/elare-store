@@ -202,7 +202,7 @@ export class CartDrawerComponent {
     nav.main a{letter-spacing:.3em;text-transform:uppercase;font-size:13px;font-weight:500;color:var(--brown);padding-bottom:4px;border-bottom:2px solid transparent;transition:.2s}
     nav.main a:hover{color:var(--rose)} nav.main a.active{border-color:var(--brown)}
     .icons{display:flex;justify-content:flex-end;gap:7px;align-items:center}header .icon-btn{width:36px;height:36px;border-radius:50%;padding:0}header .icon-btn svg{width:16px;height:16px}header .count-dot{top:-5px;right:-5px;min-width:17px;height:17px;font-size:10px}
-    .bag-btn{width:40px!important;height:40px!important;border:0!important;background:linear-gradient(145deg,#f7c9d4,#ef9fb4)!important;color:#5b2a35!important;box-shadow:0 8px 20px rgba(196,106,132,.35),inset 0 1px 0 rgba(255,255,255,.7)}.bag-btn svg{width:20px!important;height:20px!important}.bag-btn:hover{transform:translateY(-1px)}.bag-btn .count-dot{background:var(--brown);color:var(--cream);border:2px solid var(--cream);top:-6px;right:-6px}.bag-btn.bag-pop{animation:bagPop .55s var(--ease)}@keyframes bagPop{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-4deg)}65%{transform:scale(.94)}100%{transform:scale(1)}}
+    .bag-btn{width:40px!important;height:40px!important;border:1px solid rgba(75,56,15,.38)!important;background:#f3e9dc!important;color:var(--brown)!important;box-shadow:0 4px 12px rgba(75,56,15,.10)}.bag-btn svg{width:20px!important;height:20px!important}.bag-btn:hover{transform:translateY(-1px)}.bag-btn .count-dot{background:var(--brown);color:var(--cream);border:2px solid var(--cream);top:-6px;right:-6px}.bag-btn.bag-pop{animation:bagPop .55s var(--ease)}@keyframes bagPop{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-4deg)}65%{transform:scale(.94)}100%{transform:scale(1)}}
     .drawer-tools{margin-top:18px;padding-top:6px}.drawer-tools h5{margin:14px 0 8px;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--rose);font-weight:600}.drawer-search{display:flex;gap:8px}.drawer-search input{flex:1;min-width:0}.drawer-search button{flex:none}.drawer-login{display:flex!important;align-items:center;gap:10px}.drawer-login svg{width:18px;height:18px;flex:none}
     .login-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;flex:none;border:1px solid var(--brown);border-radius:99px;color:var(--brown);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:transparent}
     .login-btn:hover{background:var(--brown);color:var(--cream)}
@@ -220,7 +220,7 @@ export class CartDrawerComponent {
         <div><button type="button" class="burger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="category-menu" aria-label="Open categories menu">☰</button></div>
         <a class="logo" routerLink="/" aria-label="Elaré home"><img src="assets/logo.svg" alt="Elaré"></a>
         <div class="icons">
-          <button type="button" class="icon-btn bag-btn" data-cart-btn (click)="cart.drawerOpen.set(true)" aria-label="Your bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 8.2h13.6l-1.1 10.1a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5.2 8.2Z" fill="rgba(255,255,255,.45)"/><path d="M8.7 10.5V6.8a3.3 3.3 0 0 1 6.6 0v3.7"/><circle cx="8.7" cy="10.5" r=".6" fill="currentColor" stroke="none"/><circle cx="15.3" cy="10.5" r=".6" fill="currentColor" stroke="none"/></svg>
+          <button type="button" class="icon-btn bag-btn" data-cart-btn (click)="cart.drawerOpen.set(true)" aria-label="Your bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 8.2h13.6l-1.1 10.1a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5.2 8.2Z" fill="rgba(246,244,233,.65)"/><path d="M8.7 10.5V6.8a3.3 3.3 0 0 1 6.6 0v3.7"/><circle cx="8.7" cy="10.5" r=".6" fill="currentColor" stroke="none"/><circle cx="15.3" cy="10.5" r=".6" fill="currentColor" stroke="none"/></svg>
             @if (cart.count()) { <span class="count-dot">{{cart.count()}}</span> }</button>
         </div>
       </div>
@@ -308,7 +308,7 @@ export class HeaderComponent implements OnInit {
     <div class="wrap cols">
       <div>
         <span class="logo-badge"><img src="assets/logo-light.svg" alt="Elaré"></span>
-        <p style="opacity:.85;max-width:320px">Soft, feminine beauty — makeup, perfumes & skincare chosen with love, delivered across Egypt. <app-flower></app-flower></p>
+        <p style="opacity:.85;max-width:320px">Beauty, chosen with care — makeup, perfumes & skincare, delivered across Egypt. <app-flower></app-flower></p>
         @if (api.settings().whatsapp) { <a class="fl" [href]="waLink()" target="_blank" rel="noopener">WhatsApp {{api.settings().whatsapp}}</a> }
         <a class="fl" href="https://www.instagram.com/elare.eg" target="_blank" rel="noopener">Instagram &#64;elare.eg</a>
         <a class="fl" href="https://www.tiktok.com/@elare.eg" target="_blank" rel="noopener">TikTok &#64;elare.eg</a>
