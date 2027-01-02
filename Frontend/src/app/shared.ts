@@ -188,7 +188,7 @@ export class CartDrawerComponent {
 @Component({
   selector: 'app-header', standalone: true, imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule, FlowerComponent],
   styles: [`
-    header{position:sticky;top:0;z-index:100;background:rgba(246,244,233,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    header{position:sticky;top:0;z-index:100;background:rgba(248,241,220,.88);backdrop-filter:blur(14px) saturate(1.08);-webkit-backdrop-filter:blur(14px) saturate(1.08);border-bottom:1px solid rgba(217,198,156,.55)}
     .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:6px 0;gap:8px}.logo{justify-self:center;display:flex;justify-content:center}
     .logo img{height:48px;width:auto;display:block}
     nav.main{display:flex;justify-content:center;gap:44px;border-top:1px solid #e9e1ca;padding:9px 0}

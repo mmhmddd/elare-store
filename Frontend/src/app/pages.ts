@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Product, Order, egp, MAKEUP_SUBS, PERFUME_SUBS, SKINCARE_SUBS } from './models';
 import { ApiService, CartService, imgUrl, apiError } from './services';
 import { ProductCardComponent, ProductSkeletonComponent, FlowerComponent, AddonsComponent, FreeBarComponent } from './shared';
+import { SEED_PRODUCTS } from './seed';
 
 const heroImg = 'https://images.pexels.com/photos/2417855/pexels-photo-2417855.jpeg?auto=compress&cs=tinysrgb&w=1200';
 const makeupImg = 'https://images.pexels.com/photos/7256136/pexels-photo-7256136.jpeg?auto=compress&cs=tinysrgb&w=1200';
@@ -210,6 +211,8 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
     .mood-card.active{outline:3px solid var(--rose);outline-offset:-3px}
     .mood-card.active .mood-label{background:var(--brown);color:var(--cream)}
     @media(min-width:601px){.mood-wrap{height:286px}.mood-card{width:182px;height:252px;border-radius:20px}.mood-card .mood-label{font-size:14px;padding:7px 14px}}
+    .shop-chips{flex-wrap:wrap;overflow:visible;max-width:100%}
+    .shop-chips .chip{flex:0 1 auto;max-width:100%}
   `],
   template: `
   <section class="wrap" style="padding:38px 20px 70px">
@@ -229,7 +232,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
       </div>
     </div>
     }
-    <div class="chips">
+    <div class="chips shop-chips">
       @for (s of subs(); track s) {
         <button class="chip" [class.active]="sub()===s" (click)="setSub(s)">{{s}}</button>
       }
@@ -268,6 +271,11 @@ export class ShopComponent implements OnInit, OnChanges, OnDestroy, AfterViewIni
   subImg(s: string) {
     const prod = this.all().find(p => p.subcategory === s && p.images?.[0]);
     if (prod) return imgUrl(prod.images[0]);
+    // Before the API responds, use each subcategory's own seed photo so
+    // cards never all flash the same category fallback (e.g. lipstick).
+    const seed = SEED_PRODUCTS.find(p => p.category === this.category && p.subcategory === s && p.images?.[0]);
+    if (seed) return imgUrl(seed.images[0]);
+    if (s === 'Fresh') return imgUrl(SEED_PRODUCTS.find(p => p.subcategory === 'Musk')?.images?.[1] || perfumeImg);
     return this.category === 'perfumes' ? perfumeImg : this.category === 'skincare' ? skincareImg : makeupImg;
   }
   // Continuous, un-normalised offset: it only ever grows/shrinks by the
