@@ -14,12 +14,23 @@ const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac
 @Component({
   selector: 'app-home', standalone: true, imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent, FlowerComponent],
   styles: [`
-    .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#f9e8ea 0%,#f6f4e9 62%,var(--cream) 100%);text-align:center}
-    .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(620px 340px at 50% -8%,rgba(232,180,188,.65),transparent 65%),radial-gradient(420px 300px at 6% 30%,rgba(243,217,220,.8),transparent 70%),radial-gradient(420px 300px at 94% 30%,rgba(243,217,220,.8),transparent 70%);pointer-events:none}
+    .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#f7ccd6 0%,#f9e3d9 46%,var(--cream) 100%);text-align:center}
+    .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(620px 340px at 50% -8%,rgba(237,169,187,.85),transparent 65%),radial-gradient(420px 300px at 6% 30%,rgba(246,205,214,.95),transparent 70%),radial-gradient(420px 300px at 94% 30%,rgba(240,226,196,.95),transparent 70%);pointer-events:none}
+    .cat-card img,.tile img,.ring img{filter:saturate(1.16) contrast(1.06)}
     .hero-in{position:relative;z-index:1;padding-top:34px;padding-bottom:0}
     @media(min-width:900px){.hero-in{padding-top:48px}}
-    .hero-eyebrow{letter-spacing:.42em;text-transform:uppercase;font-size:10px;color:var(--rose);font-weight:600;margin:0}
-    .hero-logo{width:min(430px,82vw);height:auto;display:block;margin:2px auto 0;filter:drop-shadow(0 10px 22px rgba(75,56,15,.14))}
+    .hero-logo-wrap{position:relative;width:fit-content;max-width:92vw;margin:0 auto}
+    .hero-logo-wrap::before{content:"";position:absolute;inset:8% -6% 2%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.85),rgba(243,217,220,.45) 55%,transparent 72%);filter:blur(18px);animation:heroGlow 4.5s ease-in-out infinite alternate;pointer-events:none}
+    .hero-logo-wrap::after{content:"✦";position:absolute;right:2%;top:6%;color:var(--rose);font-size:18px;opacity:.75;animation:twinkle 2.6s ease-in-out infinite;pointer-events:none}
+    @keyframes heroGlow{from{opacity:.65;transform:scale(.97)}to{opacity:1;transform:scale(1.04)}}
+    @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8) rotate(0deg)}50%{opacity:.9;transform:scale(1.15) rotate(20deg)}}
+    .hero-logo{position:relative;width:min(430px,82vw);height:auto;display:block;margin:2px auto 0;filter:drop-shadow(0 10px 22px rgba(75,56,15,.14));animation:heroLogoIn 1.1s cubic-bezier(.22,.8,.24,1) both,heroFloat 5s ease-in-out 1.2s infinite alternate}
+    @keyframes heroLogoIn{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(6px) drop-shadow(0 10px 22px rgba(75,56,15,.14))}to{opacity:1;transform:none;filter:blur(0) drop-shadow(0 10px 22px rgba(75,56,15,.14))}}
+    @keyframes heroFloat{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+    .hero-orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;color:var(--rose);animation:fadeUp .8s .25s cubic-bezier(.22,.8,.24,1) both}
+    .hero-orn::before,.hero-orn::after{content:"";width:52px;height:1px;background:linear-gradient(90deg,transparent,rgba(183,110,121,.65))}
+    .hero-orn::after{background:linear-gradient(90deg,rgba(183,110,121,.65),transparent)}
+    .hero-tag{animation-delay:.12s}.hero-sub{animation-delay:.32s}.hero-ctas{animation-delay:.42s}.hero-cats{animation-delay:.52s}
     @media(min-width:900px){.hero-logo{width:520px}}
     .hero-tag{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(21px,5.4vw,32px);color:var(--brown);margin:2px auto 0;line-height:1.25;max-width:640px;padding:0 6px}
     .hero-tag em{color:var(--rose)}
@@ -42,7 +53,10 @@ const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac
     .marquee-track{display:flex;gap:0;width:max-content;animation:mq 26s linear infinite;font-size:11px;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap}
     .marquee-track span{padding:0 18px}
     @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-    .petal{position:absolute;color:rgba(183,110,121,.38);pointer-events:none;z-index:0}
+    .petal{position:absolute;color:rgba(183,110,121,.38);pointer-events:none;z-index:0;animation:petalFloat 7s ease-in-out infinite alternate}
+    .petal:nth-of-type(2){animation-duration:9s;animation-delay:-3s}.petal:nth-of-type(3){animation-duration:8s;animation-delay:-5s}
+    @keyframes petalFloat{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(16px) rotate(24deg)}}
+    @media(prefers-reduced-motion:reduce){.petal,.hero-logo,.hero-logo-wrap::before,.hero-logo-wrap::after{animation:none}}
     .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1000px;margin:0 auto}@media(min-width:760px){.tiles{grid-template-columns:repeat(5,1fr)}}@media(min-width:760px){.tiles{gap:18px}}
     .tile{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:3/4;display:block;box-shadow:0 18px 38px rgba(75,56,15,.16);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s}.tile:hover{transform:translateY(-5px);box-shadow:0 26px 48px rgba(75,56,15,.22)}@media(min-width:760px){.tile{aspect-ratio:4/3}}
     .tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.tile:hover img{transform:scale(1.06)}
@@ -66,9 +80,9 @@ const skincareImg = 'https://images.unsplash.com/photo-1585652757141-8837d676fac
     <svg class="petal" style="top:90px;right:5%" width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/></svg>
     <svg class="petal" style="top:46%;left:2%" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.8 2.2 1.8 5 0 7-1.8-2-1.8-4.8 0-7Zm7.8 4.2c-.4 2.9-2.2 4.9-4.9 5.4.3-2.8 2-4.9 4.9-5.4ZM20 15c-2.4 1.6-5.2 1.5-7.2-.2 2.2-1.7 4.9-1.7 7.2.2Zm-8 7c-1.8-2.2-1.8-5 0-7 1.8 2 1.8 4.8 0 7Zm-8-7c2.3-1.9 5-1.9 7.2-.2-2 1.7-4.8 1.8-7.2.2Zm.2-8.8c2.9.5 4.6 2.6 4.9 5.4-2.7-.5-4.5-2.5-4.9-5.4Z"/></svg>
     <div class="wrap hero-in">
-      <p class="hero-eyebrow fade-up">Makeup · Perfumes · Skincare</p>
-      <img class="hero-logo fade-up" src="assets/logo.svg" alt="Elaré">
+      <div class="hero-logo-wrap"><img class="hero-logo" src="assets/logo.svg" alt="Elaré"></div>
       <p class="hero-tag fade-up">Soft beauty, <em>made to bloom.</em></p>
+      <div class="hero-orn" aria-hidden="true"><app-flower></app-flower></div>
       <p class="hero-sub fade-up">Pretty, feminine makeup, fragrances and skincare — chosen with love, just for you. 🌸</p>
       <div class="hero-ctas fade-up">
         <a class="btn" routerLink="/shop/all">Shop all</a>
